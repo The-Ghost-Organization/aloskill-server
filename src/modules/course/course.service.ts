@@ -1,3 +1,4 @@
+import { queueLearnerSync } from '../gamification/gamification.service.js';
 import { effectiveCoursePrice } from '../order/checkout.pricing.js';
 /* eslint-disable require-await */
 import { AppError } from '../../middleware/errorHandler.js';
@@ -30,6 +31,7 @@ import {
   Prisma,
 } from '../../generated/client.js';
 import type { CreateCoursePayload } from './course.validation.js';
+import { syncEnrollmentProgress } from '../learning/learning.progress.js';
 
 /**
  * Access tokens created by older auth code contain email + role but no user id.
@@ -1289,7 +1291,7 @@ const formatCourseReview = (review: CourseReviewRow) => ({
   verifiedEnrollment: true,
 });
 
-const refreshInstructorCourseRatings = async (
+export const refreshInstructorCourseRatings = async (
   tx: Prisma.TransactionClient,
   instructorIds: string[]
 ) => {
@@ -1545,6 +1547,7 @@ const submitCourseReview = async (req: Request) => {
           where: { id: userId },
           data: { reviewCount: { increment: 1 } },
         });
+        queueLearnerSync(userId);
       }
 
       const aggregate = await tx.review.aggregate({
@@ -2617,6 +2620,11 @@ const updateLessonProgress = async (req: Request) => {
   if (!updateData.id) {
     throw new Error('Failed to update lesson for lessonProgress');
   }
+  // Keep the enrollment's course progress (and completion) in step.
+  await executeDbOperation(prisma => syncEnrollmentProgress(prisma, userId, courseId)).catch(error =>
+    console.error('Course progress sync failed', error)
+  );
+  if (isFinished) {queueLearnerSync(userId);}
   return lessonId;
 };
 
@@ -2705,10 +2713,18 @@ const getBunnySignature = async (
   return await createVideoBuffer(data.guid);
 };
 
-const createFileToBunny = async (req: Request) => {
-  const { folder } = req.query as { folder: string };
+/**
+ * Uploads req.file to Bunny Storage and returns its public pull-zone URL.
+ * `folderOverride` lets public routes (instructor sign-up) pick the folder
+ * server-side instead of trusting the `folder` query parameter.
+ */
+const createFileToBunny = async (req: Request, folderOverride?: string) => {
+  const folder = folderOverride ?? (req.query as { folder?: string }).folder;
   if (!folder) {
     return null;
+  }
+  if (folder.split('/').some(segment => segment === '..' || segment === '.')) {
+    throw new AppError('Invalid upload folder.', 400);
   }
   const REGION = 'sg';
   const BASE_HOSTNAME = 'storage.bunnycdn.com';
@@ -2716,7 +2732,9 @@ const createFileToBunny = async (req: Request) => {
 
   const uniqueId = Math.random().toString(36).substring(2, 8);
   const timestamp = Date.now();
-  const fileName = `${timestamp}-${uniqueId}-${req.file?.originalname}`;
+  // Keep the original name readable but strip anything that could alter the storage path.
+  const originalName = (req.file?.originalname ?? 'file').replace(/[^\w.-]+/g, '-').slice(-100);
+  const fileName = `${timestamp}-${uniqueId}-${originalName}`;
   const storageZone = config.BUNNY_STORAGE_ZONE_USERNAME;
   const accessKey = config.BUNNY_STORAGE_ZONE_PASSWORD;
   const safePath = encodeURI(folder.replace(/^\/+|\/+$/g, '').replace(/\/+/g, '/'));

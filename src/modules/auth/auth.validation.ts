@@ -5,13 +5,18 @@ export const loginSchema = z.object({
     email: z.email('Invalid email address'),
     password: z.string().optional(),
     googleId: z.string().optional(),
+    // Google-signed ID token; required whenever googleId is sent (see verifyGoogleIdentity).
+    googleIdToken: z.string().max(4096).optional(),
   }),
 });
 
 export const loginAdminSchema = z.object({
   body: z.object({
     email: z.email('Invalid email address'),
-    password: z.string("Password is required for admin login").min(8, 'Password must be at least 8 characters').max(16, 'Password must be less than 16 characters'),
+    password: z
+      .string('Password is required for admin login')
+      .min(8, 'Password must be at least 8 characters')
+      .max(16, 'Password must be less than 16 characters'),
   }),
 });
 
@@ -27,9 +32,12 @@ export const registerSchema = z.object({
       .regex(/[0-9]/, 'Password must contain at least one number')
       .optional(),
     googleId: z.string().optional(),
-    gender: z.enum(['MALE', 'FEMALE']),
+    googleIdToken: z.string().max(4096).optional(),
+    // Optional: one-tap Google sign-up does not ask for gender.
+    gender: z.enum(['MALE', 'FEMALE']).optional(),
     avatarUrl: z.string().optional(),
     bio: z.string().max(150, 'Bio must be less than 150 characters').optional(),
+    // Optional: one-tap Google sign-up does not ask for a phone number.
     phoneNumber: z.string().max(14, 'Phone Number must be less than 14 characters').optional(),
   }),
 });
@@ -202,4 +210,3 @@ export const resetSchema = z.object({
     token: z.string('Token is required'),
   }),
 });
-

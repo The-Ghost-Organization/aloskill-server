@@ -102,10 +102,24 @@ export const ModelName = {
   AssignmentFile: 'AssignmentFile',
   AuditLog: 'AuditLog',
   PlatformSettings: 'PlatformSettings',
+  SiteAppearance: 'SiteAppearance',
   Product: 'Product',
   ProductReceipt: 'ProductReceipt',
   FinancialEntry: 'FinancialEntry',
-  PayoutItem: 'PayoutItem'
+  PayoutItem: 'PayoutItem',
+  Coupon: 'Coupon',
+  CouponRedemption: 'CouponRedemption',
+  Bundle: 'Bundle',
+  BundleItem: 'BundleItem',
+  CourierSetting: 'CourierSetting',
+  LessonNote: 'LessonNote',
+  Broadcast: 'Broadcast',
+  ContentPage: 'ContentPage',
+  AdminAccess: 'AdminAccess',
+  PointsEntry: 'PointsEntry',
+  UserAchievement: 'UserAchievement',
+  GamificationSettings: 'GamificationSettings',
+  InstructorBadge: 'InstructorBadge'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -483,6 +497,7 @@ export const LessonDiscussionScalarFieldEnum = {
   lessonId: 'lessonId',
   createdById: 'createdById',
   title: 'title',
+  answeredAt: 'answeredAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'
@@ -675,6 +690,7 @@ export const OrderScalarFieldEnum = {
   status: 'status',
   provider: 'provider',
   providerOrderId: 'providerOrderId',
+  preferredCourier: 'preferredCourier',
   courierName: 'courierName',
   courierConsignmentId: 'courierConsignmentId',
   courierTrackingCode: 'courierTrackingCode',
@@ -682,6 +698,9 @@ export const OrderScalarFieldEnum = {
   courierStatusUpdatedAt: 'courierStatusUpdatedAt',
   courierLastError: 'courierLastError',
   stockReservationExpiresAt: 'stockReservationExpiresAt',
+  couponId: 'couponId',
+  couponCode: 'couponCode',
+  discountAmount: 'discountAmount',
   shippingAddressId: 'shippingAddressId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -698,6 +717,8 @@ export const OrderItemScalarFieldEnum = {
   productId: 'productId',
   format: 'format',
   price: 'price',
+  discountAmount: 'discountAmount',
+  bundleId: 'bundleId',
   quantity: 'quantity',
   currency: 'currency',
   status: 'status',
@@ -852,6 +873,9 @@ export const CertificateScalarFieldEnum = {
   enrollmentId: 'enrollmentId',
   certificateUrl: 'certificateUrl',
   certificateHash: 'certificateHash',
+  studentName: 'studentName',
+  courseTitle: 'courseTitle',
+  instructorName: 'instructorName',
   issuedAt: 'issuedAt',
   expiresAt: 'expiresAt',
   verified: 'verified',
@@ -1048,15 +1072,35 @@ export const PlatformSettingsScalarFieldEnum = {
   favicon: 'favicon',
   contactEmail: 'contactEmail',
   supportPhone: 'supportPhone',
-  smtpHost: 'smtpHost',
-  smtpPort: 'smtpPort',
-  smtpUser: 'smtpUser',
-  smtpPassword: 'smtpPassword',
+  seoTitle: 'seoTitle',
+  seoDescription: 'seoDescription',
+  ogImage: 'ogImage',
+  whatsappNumber: 'whatsappNumber',
+  whatsappMessage: 'whatsappMessage',
   maintenanceMode: 'maintenanceMode',
+  maintenanceMessage: 'maintenanceMessage',
   registrationOpen: 'registrationOpen'
 } as const
 
 export type PlatformSettingsScalarFieldEnum = (typeof PlatformSettingsScalarFieldEnum)[keyof typeof PlatformSettingsScalarFieldEnum]
+
+
+export const SiteAppearanceScalarFieldEnum = {
+  id: 'id',
+  bodyFont: 'bodyFont',
+  headingFont: 'headingFont',
+  baseFontSize: 'baseFontSize',
+  primaryColor: 'primaryColor',
+  primaryLight: 'primaryLight',
+  primaryDark: 'primaryDark',
+  navyColor: 'navyColor',
+  navyDeep: 'navyDeep',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SiteAppearanceScalarFieldEnum = (typeof SiteAppearanceScalarFieldEnum)[keyof typeof SiteAppearanceScalarFieldEnum]
 
 
 export const ProductScalarFieldEnum = {
@@ -1142,6 +1186,200 @@ export const PayoutItemScalarFieldEnum = {
 } as const
 
 export type PayoutItemScalarFieldEnum = (typeof PayoutItemScalarFieldEnum)[keyof typeof PayoutItemScalarFieldEnum]
+
+
+export const CouponScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  description: 'description',
+  discountType: 'discountType',
+  discountValue: 'discountValue',
+  maxDiscount: 'maxDiscount',
+  minOrderAmount: 'minOrderAmount',
+  scope: 'scope',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  usageLimit: 'usageLimit',
+  perUserLimit: 'perUserLimit',
+  isActive: 'isActive',
+  instructorId: 'instructorId',
+  ownerUserId: 'ownerUserId',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type CouponScalarFieldEnum = (typeof CouponScalarFieldEnum)[keyof typeof CouponScalarFieldEnum]
+
+
+export const CouponRedemptionScalarFieldEnum = {
+  id: 'id',
+  couponId: 'couponId',
+  userId: 'userId',
+  orderId: 'orderId',
+  discountAmount: 'discountAmount',
+  createdAt: 'createdAt'
+} as const
+
+export type CouponRedemptionScalarFieldEnum = (typeof CouponRedemptionScalarFieldEnum)[keyof typeof CouponRedemptionScalarFieldEnum]
+
+
+export const BundleScalarFieldEnum = {
+  id: 'id',
+  instructorId: 'instructorId',
+  title: 'title',
+  slug: 'slug',
+  description: 'description',
+  thumbnailUrl: 'thumbnailUrl',
+  price: 'price',
+  isActive: 'isActive',
+  disabledByAdminAt: 'disabledByAdminAt',
+  disabledReason: 'disabledReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type BundleScalarFieldEnum = (typeof BundleScalarFieldEnum)[keyof typeof BundleScalarFieldEnum]
+
+
+export const BundleItemScalarFieldEnum = {
+  id: 'id',
+  bundleId: 'bundleId',
+  courseId: 'courseId',
+  bookId: 'bookId',
+  position: 'position'
+} as const
+
+export type BundleItemScalarFieldEnum = (typeof BundleItemScalarFieldEnum)[keyof typeof BundleItemScalarFieldEnum]
+
+
+export const CourierSettingScalarFieldEnum = {
+  courier: 'courier',
+  isEnabled: 'isEnabled',
+  isPaused: 'isPaused',
+  pauseReason: 'pauseReason',
+  updatedById: 'updatedById',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CourierSettingScalarFieldEnum = (typeof CourierSettingScalarFieldEnum)[keyof typeof CourierSettingScalarFieldEnum]
+
+
+export const LessonNoteScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  lessonId: 'lessonId',
+  courseId: 'courseId',
+  content: 'content',
+  positionSeconds: 'positionSeconds',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LessonNoteScalarFieldEnum = (typeof LessonNoteScalarFieldEnum)[keyof typeof LessonNoteScalarFieldEnum]
+
+
+export const BroadcastScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  message: 'message',
+  actionUrl: 'actionUrl',
+  audience: 'audience',
+  recipientCount: 'recipientCount',
+  sentById: 'sentById',
+  createdAt: 'createdAt'
+} as const
+
+export type BroadcastScalarFieldEnum = (typeof BroadcastScalarFieldEnum)[keyof typeof BroadcastScalarFieldEnum]
+
+
+export const ContentPageScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  title: 'title',
+  body: 'body',
+  metaDescription: 'metaDescription',
+  isPublished: 'isPublished',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ContentPageScalarFieldEnum = (typeof ContentPageScalarFieldEnum)[keyof typeof ContentPageScalarFieldEnum]
+
+
+export const AdminAccessScalarFieldEnum = {
+  userId: 'userId',
+  permissions: 'permissions',
+  updatedById: 'updatedById',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AdminAccessScalarFieldEnum = (typeof AdminAccessScalarFieldEnum)[keyof typeof AdminAccessScalarFieldEnum]
+
+
+export const PointsEntryScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  points: 'points',
+  reason: 'reason',
+  sourceId: 'sourceId',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type PointsEntryScalarFieldEnum = (typeof PointsEntryScalarFieldEnum)[keyof typeof PointsEntryScalarFieldEnum]
+
+
+export const UserAchievementScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  code: 'code',
+  earnedAt: 'earnedAt'
+} as const
+
+export type UserAchievementScalarFieldEnum = (typeof UserAchievementScalarFieldEnum)[keyof typeof UserAchievementScalarFieldEnum]
+
+
+export const GamificationSettingsScalarFieldEnum = {
+  id: 'id',
+  isEnabled: 'isEnabled',
+  lessonPoints: 'lessonPoints',
+  coursePoints: 'coursePoints',
+  quizPoints: 'quizPoints',
+  reviewPoints: 'reviewPoints',
+  redeemEnabled: 'redeemEnabled',
+  pointsPerTaka: 'pointsPerTaka',
+  minRedeemPoints: 'minRedeemPoints',
+  redeemValidDays: 'redeemValidDays',
+  goldMinRating: 'goldMinRating',
+  goldMinStudents: 'goldMinStudents',
+  goldMinRevenue: 'goldMinRevenue',
+  goldMinCompletion: 'goldMinCompletion',
+  platinumMinRating: 'platinumMinRating',
+  platinumMinStudents: 'platinumMinStudents',
+  platinumMinRevenue: 'platinumMinRevenue',
+  platinumMinCompletion: 'platinumMinCompletion',
+  updatedById: 'updatedById',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GamificationSettingsScalarFieldEnum = (typeof GamificationSettingsScalarFieldEnum)[keyof typeof GamificationSettingsScalarFieldEnum]
+
+
+export const InstructorBadgeScalarFieldEnum = {
+  instructorId: 'instructorId',
+  computedTier: 'computedTier',
+  manualTier: 'manualTier',
+  metrics: 'metrics',
+  computedAt: 'computedAt',
+  updatedById: 'updatedById',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InstructorBadgeScalarFieldEnum = (typeof InstructorBadgeScalarFieldEnum)[keyof typeof InstructorBadgeScalarFieldEnum]
 
 
 export const SortOrder = {

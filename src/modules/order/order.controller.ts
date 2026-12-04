@@ -1,6 +1,7 @@
 import catchAsync from '../../utils/asyncHandler.js';
 import ResponseHandler from '../../utils/response.js';
 import { orderService } from './order.service.js';
+import { courierSettingsService } from './courier.settings.js';
 
 const createPayment = catchAsync(async (req, res): Promise<void> => {
   const result = await orderService.createPayment(req);
@@ -61,7 +62,43 @@ const retrySteadfastConsignment = catchAsync(async (req, res): Promise<void> => 
   ResponseHandler.ok(res, 'Steadfast submission processed.', result);
 });
 
+const listAdminOrders = catchAsync(async (req, res): Promise<void> => {
+  res.set('Cache-Control', 'no-store');
+  ResponseHandler.ok(res, 'Orders retrieved', await orderService.listAdminOrders(req));
+});
+const getAdminOrder = catchAsync(async (req, res): Promise<void> => {
+  res.set('Cache-Control', 'no-store');
+  ResponseHandler.ok(res, 'Order retrieved', await orderService.getAdminOrder(req));
+});
+const adminRefreshOrderTracking = catchAsync(async (req, res): Promise<void> => {
+  ResponseHandler.ok(res, 'Tracking refreshed', await orderService.adminRefreshOrderTracking(req));
+});
+const adminSendToCourier = catchAsync(async (req, res): Promise<void> => {
+  ResponseHandler.ok(res, 'Courier request processed', await orderService.adminSendToCourier(req));
+});
+const adminUpdateOrderStatus = catchAsync(async (req, res): Promise<void> => {
+  ResponseHandler.ok(res, 'Order status updated', await orderService.adminUpdateOrderStatus(req));
+});
+const listAvailableCouriers = catchAsync(async (_req, res): Promise<void> => {
+  res.set('Cache-Control', 'no-store');
+  ResponseHandler.ok(res, 'Couriers retrieved', await courierSettingsService.listAvailable());
+});
+const adminListCouriers = catchAsync(async (req, res): Promise<void> => {
+  res.set('Cache-Control', 'no-store');
+  ResponseHandler.ok(res, 'Couriers retrieved', await courierSettingsService.adminList(req));
+});
+const adminUpdateCourier = catchAsync(async (req, res): Promise<void> => {
+  ResponseHandler.ok(res, 'Courier updated', await courierSettingsService.adminUpdate(req));
+});
 export const orderController = {
+  listAvailableCouriers,
+  adminListCouriers,
+  adminUpdateCourier,
+  listAdminOrders,
+  getAdminOrder,
+  adminRefreshOrderTracking,
+  adminSendToCourier,
+  adminUpdateOrderStatus,
   getCheckoutQuote,
   createPayment,
   validateIPN,

@@ -469,6 +469,10 @@ export type UserWhereInput = {
   books?: Prisma.BookListRelationFilter
   products?: Prisma.ProductListRelationFilter
   LessonDiscussion?: Prisma.LessonDiscussionListRelationFilter
+  lessonNotes?: Prisma.LessonNoteListRelationFilter
+  adminAccess?: Prisma.XOR<Prisma.AdminAccessNullableScalarRelationFilter, Prisma.AdminAccessWhereInput> | null
+  pointsEntries?: Prisma.PointsEntryListRelationFilter
+  achievements?: Prisma.UserAchievementListRelationFilter
   LessonComment?: Prisma.LessonCommentListRelationFilter
   QuizResult?: Prisma.QuizResultListRelationFilter
   assignmentSubmissions?: Prisma.AssignmentSubmissionListRelationFilter
@@ -527,6 +531,10 @@ export type UserOrderByWithRelationInput = {
   books?: Prisma.BookOrderByRelationAggregateInput
   products?: Prisma.ProductOrderByRelationAggregateInput
   LessonDiscussion?: Prisma.LessonDiscussionOrderByRelationAggregateInput
+  lessonNotes?: Prisma.LessonNoteOrderByRelationAggregateInput
+  adminAccess?: Prisma.AdminAccessOrderByWithRelationInput
+  pointsEntries?: Prisma.PointsEntryOrderByRelationAggregateInput
+  achievements?: Prisma.UserAchievementOrderByRelationAggregateInput
   LessonComment?: Prisma.LessonCommentOrderByRelationAggregateInput
   QuizResult?: Prisma.QuizResultOrderByRelationAggregateInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionOrderByRelationAggregateInput
@@ -588,6 +596,10 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   books?: Prisma.BookListRelationFilter
   products?: Prisma.ProductListRelationFilter
   LessonDiscussion?: Prisma.LessonDiscussionListRelationFilter
+  lessonNotes?: Prisma.LessonNoteListRelationFilter
+  adminAccess?: Prisma.XOR<Prisma.AdminAccessNullableScalarRelationFilter, Prisma.AdminAccessWhereInput> | null
+  pointsEntries?: Prisma.PointsEntryListRelationFilter
+  achievements?: Prisma.UserAchievementListRelationFilter
   LessonComment?: Prisma.LessonCommentListRelationFilter
   QuizResult?: Prisma.QuizResultListRelationFilter
   assignmentSubmissions?: Prisma.AssignmentSubmissionListRelationFilter
@@ -722,6 +734,10 @@ export type UserCreateInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -780,6 +796,10 @@ export type UserUncheckedCreateInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -838,6 +858,10 @@ export type UserUpdateInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -896,6 +920,10 @@ export type UserUncheckedUpdateInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -1513,6 +1541,62 @@ export type UserUpdateOneWithoutFinancialEntriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutFinancialEntriesInput, Prisma.UserUpdateWithoutFinancialEntriesInput>, Prisma.UserUncheckedUpdateWithoutFinancialEntriesInput>
 }
 
+export type UserCreateNestedOneWithoutLessonNotesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLessonNotesInput, Prisma.UserUncheckedCreateWithoutLessonNotesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLessonNotesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutLessonNotesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLessonNotesInput, Prisma.UserUncheckedCreateWithoutLessonNotesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLessonNotesInput
+  upsert?: Prisma.UserUpsertWithoutLessonNotesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLessonNotesInput, Prisma.UserUpdateWithoutLessonNotesInput>, Prisma.UserUncheckedUpdateWithoutLessonNotesInput>
+}
+
+export type UserCreateNestedOneWithoutAdminAccessInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminAccessInput, Prisma.UserUncheckedCreateWithoutAdminAccessInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminAccessInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAdminAccessNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminAccessInput, Prisma.UserUncheckedCreateWithoutAdminAccessInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminAccessInput
+  upsert?: Prisma.UserUpsertWithoutAdminAccessInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAdminAccessInput, Prisma.UserUpdateWithoutAdminAccessInput>, Prisma.UserUncheckedUpdateWithoutAdminAccessInput>
+}
+
+export type UserCreateNestedOneWithoutPointsEntriesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPointsEntriesInput, Prisma.UserUncheckedCreateWithoutPointsEntriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPointsEntriesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPointsEntriesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPointsEntriesInput, Prisma.UserUncheckedCreateWithoutPointsEntriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPointsEntriesInput
+  upsert?: Prisma.UserUpsertWithoutPointsEntriesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPointsEntriesInput, Prisma.UserUpdateWithoutPointsEntriesInput>, Prisma.UserUncheckedUpdateWithoutPointsEntriesInput>
+}
+
+export type UserCreateNestedOneWithoutAchievementsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAchievementsInput, Prisma.UserUncheckedCreateWithoutAchievementsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAchievementsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAchievementsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAchievementsInput, Prisma.UserUncheckedCreateWithoutAchievementsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAchievementsInput
+  upsert?: Prisma.UserUpsertWithoutAchievementsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAchievementsInput, Prisma.UserUpdateWithoutAchievementsInput>, Prisma.UserUncheckedUpdateWithoutAchievementsInput>
+}
+
 export type UserCreateWithoutSessionsInput = {
   id?: string
   email: string
@@ -1561,6 +1645,10 @@ export type UserCreateWithoutSessionsInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -1618,6 +1706,10 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -1691,6 +1783,10 @@ export type UserUpdateWithoutSessionsInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -1748,6 +1844,10 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -1805,6 +1905,10 @@ export type UserCreateWithoutAssignedRoleInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -1862,6 +1966,10 @@ export type UserUncheckedCreateWithoutAssignedRoleInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -1935,6 +2043,10 @@ export type UserUpdateWithoutAssignedRoleInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -1992,6 +2104,10 @@ export type UserUncheckedUpdateWithoutAssignedRoleInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -2049,6 +2165,10 @@ export type UserCreateWithoutStudentProfileInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -2106,6 +2226,10 @@ export type UserUncheckedCreateWithoutStudentProfileInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -2179,6 +2303,10 @@ export type UserUpdateWithoutStudentProfileInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -2236,6 +2364,10 @@ export type UserUncheckedUpdateWithoutStudentProfileInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -2293,6 +2425,10 @@ export type UserCreateWithoutInstructorProfileInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -2350,6 +2486,10 @@ export type UserUncheckedCreateWithoutInstructorProfileInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -2423,6 +2563,10 @@ export type UserUpdateWithoutInstructorProfileInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -2480,6 +2624,10 @@ export type UserUncheckedUpdateWithoutInstructorProfileInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -2537,6 +2685,10 @@ export type UserCreateWithoutLessonDiscussionInput = {
   orders?: Prisma.OrderCreateNestedManyWithoutUserInput
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -2594,6 +2746,10 @@ export type UserUncheckedCreateWithoutLessonDiscussionInput = {
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -2667,6 +2823,10 @@ export type UserUpdateWithoutLessonDiscussionInput = {
   orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -2724,6 +2884,10 @@ export type UserUncheckedUpdateWithoutLessonDiscussionInput = {
   orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -2782,6 +2946,10 @@ export type UserCreateWithoutLessonCommentInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
   AuditLog?: Prisma.AuditLogCreateNestedManyWithoutUserInput
@@ -2839,6 +3007,10 @@ export type UserUncheckedCreateWithoutLessonCommentInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
   AuditLog?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -2912,6 +3084,10 @@ export type UserUpdateWithoutLessonCommentInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
   AuditLog?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
@@ -2969,6 +3145,10 @@ export type UserUncheckedUpdateWithoutLessonCommentInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
   AuditLog?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -3025,6 +3205,10 @@ export type UserCreateWithoutEnrollmentsInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -3082,6 +3266,10 @@ export type UserUncheckedCreateWithoutEnrollmentsInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -3155,6 +3343,10 @@ export type UserUpdateWithoutEnrollmentsInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -3212,6 +3404,10 @@ export type UserUncheckedUpdateWithoutEnrollmentsInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -3269,6 +3465,10 @@ export type UserCreateWithoutLessonProgressesInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -3326,6 +3526,10 @@ export type UserUncheckedCreateWithoutLessonProgressesInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -3399,6 +3603,10 @@ export type UserUpdateWithoutLessonProgressesInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -3456,6 +3664,10 @@ export type UserUncheckedUpdateWithoutLessonProgressesInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -3513,6 +3725,10 @@ export type UserCreateWithoutReviewsInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -3570,6 +3786,10 @@ export type UserUncheckedCreateWithoutReviewsInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -3643,6 +3863,10 @@ export type UserUpdateWithoutReviewsInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -3700,6 +3924,10 @@ export type UserUncheckedUpdateWithoutReviewsInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -3757,6 +3985,10 @@ export type UserCreateWithoutBooksInput = {
   orders?: Prisma.OrderCreateNestedManyWithoutUserInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -3814,6 +4046,10 @@ export type UserUncheckedCreateWithoutBooksInput = {
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -3887,6 +4123,10 @@ export type UserUpdateWithoutBooksInput = {
   orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -3944,6 +4184,10 @@ export type UserUncheckedUpdateWithoutBooksInput = {
   orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -4001,6 +4245,10 @@ export type UserCreateWithoutWishlistsInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -4058,6 +4306,10 @@ export type UserUncheckedCreateWithoutWishlistsInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -4131,6 +4383,10 @@ export type UserUpdateWithoutWishlistsInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -4188,6 +4444,10 @@ export type UserUncheckedUpdateWithoutWishlistsInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -4245,6 +4505,10 @@ export type UserCreateWithoutOrdersInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -4302,6 +4566,10 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -4375,6 +4643,10 @@ export type UserUpdateWithoutOrdersInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -4432,6 +4704,10 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -4489,6 +4765,10 @@ export type UserCreateWithoutPaymentsInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -4546,6 +4826,10 @@ export type UserUncheckedCreateWithoutPaymentsInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -4619,6 +4903,10 @@ export type UserUpdateWithoutPaymentsInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -4676,6 +4964,10 @@ export type UserUncheckedUpdateWithoutPaymentsInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -4734,6 +5026,10 @@ export type UserCreateWithoutPayoutsInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -4791,6 +5087,10 @@ export type UserUncheckedCreateWithoutPayoutsInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -4864,6 +5164,10 @@ export type UserUpdateWithoutPayoutsInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -4921,6 +5225,10 @@ export type UserUncheckedUpdateWithoutPayoutsInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -4978,6 +5286,10 @@ export type UserCreateWithoutPaymentMethodInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -5035,6 +5347,10 @@ export type UserUncheckedCreateWithoutPaymentMethodInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -5108,6 +5424,10 @@ export type UserUpdateWithoutPaymentMethodInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -5165,6 +5485,10 @@ export type UserUncheckedUpdateWithoutPaymentMethodInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -5221,6 +5545,10 @@ export type UserCreateWithoutNotificationsInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -5278,6 +5606,10 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -5340,6 +5672,10 @@ export type UserCreateWithoutActedNotificationsInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -5397,6 +5733,10 @@ export type UserUncheckedCreateWithoutActedNotificationsInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -5470,6 +5810,10 @@ export type UserUpdateWithoutNotificationsInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -5527,6 +5871,10 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -5595,6 +5943,10 @@ export type UserUpdateWithoutActedNotificationsInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -5652,6 +6004,10 @@ export type UserUncheckedUpdateWithoutActedNotificationsInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -5709,6 +6065,10 @@ export type UserCreateWithoutConversationParticipantsInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -5766,6 +6126,10 @@ export type UserUncheckedCreateWithoutConversationParticipantsInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -5839,6 +6203,10 @@ export type UserUpdateWithoutConversationParticipantsInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -5896,6 +6264,10 @@ export type UserUncheckedUpdateWithoutConversationParticipantsInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -5953,6 +6325,10 @@ export type UserCreateWithoutSentMessagesInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -6010,6 +6386,10 @@ export type UserUncheckedCreateWithoutSentMessagesInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -6083,6 +6463,10 @@ export type UserUpdateWithoutSentMessagesInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -6140,6 +6524,10 @@ export type UserUncheckedUpdateWithoutSentMessagesInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -6198,6 +6586,10 @@ export type UserCreateWithoutQuizResultInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
   AuditLog?: Prisma.AuditLogCreateNestedManyWithoutUserInput
@@ -6255,6 +6647,10 @@ export type UserUncheckedCreateWithoutQuizResultInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
   AuditLog?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -6328,6 +6724,10 @@ export type UserUpdateWithoutQuizResultInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
   AuditLog?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
@@ -6385,6 +6785,10 @@ export type UserUncheckedUpdateWithoutQuizResultInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
   AuditLog?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -6442,6 +6846,10 @@ export type UserCreateWithoutAssignmentSubmissionsInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   AuditLog?: Prisma.AuditLogCreateNestedManyWithoutUserInput
@@ -6499,6 +6907,10 @@ export type UserUncheckedCreateWithoutAssignmentSubmissionsInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   AuditLog?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -6572,6 +6984,10 @@ export type UserUpdateWithoutAssignmentSubmissionsInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   AuditLog?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
@@ -6629,6 +7045,10 @@ export type UserUncheckedUpdateWithoutAssignmentSubmissionsInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   AuditLog?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -6686,6 +7106,10 @@ export type UserCreateWithoutAuditLogInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -6743,6 +7167,10 @@ export type UserUncheckedCreateWithoutAuditLogInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -6816,6 +7244,10 @@ export type UserUpdateWithoutAuditLogInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -6873,6 +7305,10 @@ export type UserUncheckedUpdateWithoutAuditLogInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -6929,6 +7365,10 @@ export type UserCreateWithoutProductsInput = {
   orders?: Prisma.OrderCreateNestedManyWithoutUserInput
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -6986,6 +7426,10 @@ export type UserUncheckedCreateWithoutProductsInput = {
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -7059,6 +7503,10 @@ export type UserUpdateWithoutProductsInput = {
   orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -7116,6 +7564,10 @@ export type UserUncheckedUpdateWithoutProductsInput = {
   orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -7174,6 +7626,10 @@ export type UserCreateWithoutFinancialEntriesInput = {
   books?: Prisma.BookCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
@@ -7231,6 +7687,10 @@ export type UserUncheckedCreateWithoutFinancialEntriesInput = {
   books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
   LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
   QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -7304,6 +7764,10 @@ export type UserUpdateWithoutFinancialEntriesInput = {
   books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
@@ -7361,11 +7825,1055 @@ export type UserUncheckedUpdateWithoutFinancialEntriesInput = {
   books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
   LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
   LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
   QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
   AuditLog?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
   paymentMethod?: Prisma.PayoutMethodUncheckedUpdateManyWithoutInstructorNestedInput
+  payouts?: Prisma.PayoutUncheckedUpdateManyWithoutInstructorNestedInput
+}
+
+export type UserCreateWithoutLessonNotesInput = {
+  id?: string
+  email: string
+  password?: string | null
+  avatarUrl?: string | null
+  locale?: string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  isEmailVerified?: boolean
+  status?: $Enums.UserStatus
+  suspendReason?: string | null
+  adminNote?: string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpires?: Date | string | null
+  passwordResetTokenHash?: string | null
+  passwordResetExpires?: Date | string | null
+  googleId?: string | null
+  loginAttempts?: number
+  failedLoginAt?: Date | string | null
+  lockUntil?: Date | string | null
+  lastLogin?: Date | string | null
+  lastLoginIP?: string | null
+  lastActivityAt?: Date | string | null
+  passwordChangedAt?: Date | string
+  enrollmentCount?: number
+  reviewCount?: number
+  paymentCount?: number
+  notificationCount?: number
+  orderCount?: number
+  progressesCount?: number
+  wishlistsCount?: number
+  assignedRole?: Prisma.UserRoleAssignmentCreateNestedManyWithoutUserInput
+  studentProfile?: Prisma.StudentProfileCreateNestedOneWithoutUserInput
+  instructorProfile?: Prisma.InstructorProfileCreateNestedOneWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentTransactionCreateNestedManyWithoutUserInput
+  lessonProgresses?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  actedNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  wishlists?: Prisma.WishlistCreateNestedManyWithoutUserInput
+  orders?: Prisma.OrderCreateNestedManyWithoutUserInput
+  books?: Prisma.BookCreateNestedManyWithoutOwnerInput
+  products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
+  LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
+  LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
+  QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
+  AuditLog?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  paymentMethod?: Prisma.PayoutMethodCreateNestedManyWithoutInstructorInput
+  financialEntries?: Prisma.FinancialEntryCreateNestedManyWithoutInstructorInput
+  payouts?: Prisma.PayoutCreateNestedManyWithoutInstructorInput
+}
+
+export type UserUncheckedCreateWithoutLessonNotesInput = {
+  id?: string
+  email: string
+  password?: string | null
+  avatarUrl?: string | null
+  locale?: string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  isEmailVerified?: boolean
+  status?: $Enums.UserStatus
+  suspendReason?: string | null
+  adminNote?: string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpires?: Date | string | null
+  passwordResetTokenHash?: string | null
+  passwordResetExpires?: Date | string | null
+  googleId?: string | null
+  loginAttempts?: number
+  failedLoginAt?: Date | string | null
+  lockUntil?: Date | string | null
+  lastLogin?: Date | string | null
+  lastLoginIP?: string | null
+  lastActivityAt?: Date | string | null
+  passwordChangedAt?: Date | string
+  enrollmentCount?: number
+  reviewCount?: number
+  paymentCount?: number
+  notificationCount?: number
+  orderCount?: number
+  progressesCount?: number
+  wishlistsCount?: number
+  assignedRole?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
+  studentProfile?: Prisma.StudentProfileUncheckedCreateNestedOneWithoutUserInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedCreateNestedOneWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutUserInput
+  lessonProgresses?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  actedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  wishlists?: Prisma.WishlistUncheckedCreateNestedManyWithoutUserInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
+  LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
+  LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
+  QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
+  AuditLog?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  paymentMethod?: Prisma.PayoutMethodUncheckedCreateNestedManyWithoutInstructorInput
+  financialEntries?: Prisma.FinancialEntryUncheckedCreateNestedManyWithoutInstructorInput
+  payouts?: Prisma.PayoutUncheckedCreateNestedManyWithoutInstructorInput
+}
+
+export type UserCreateOrConnectWithoutLessonNotesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutLessonNotesInput, Prisma.UserUncheckedCreateWithoutLessonNotesInput>
+}
+
+export type UserUpsertWithoutLessonNotesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutLessonNotesInput, Prisma.UserUncheckedUpdateWithoutLessonNotesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutLessonNotesInput, Prisma.UserUncheckedCreateWithoutLessonNotesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutLessonNotesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutLessonNotesInput, Prisma.UserUncheckedUpdateWithoutLessonNotesInput>
+}
+
+export type UserUpdateWithoutLessonNotesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locale?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  suspendReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordResetTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordResetExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  failedLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lockUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLogin?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginIP?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollmentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewCount?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  notificationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  orderCount?: Prisma.IntFieldUpdateOperationsInput | number
+  progressesCount?: Prisma.IntFieldUpdateOperationsInput | number
+  wishlistsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedRole?: Prisma.UserRoleAssignmentUpdateManyWithoutUserNestedInput
+  studentProfile?: Prisma.StudentProfileUpdateOneWithoutUserNestedInput
+  instructorProfile?: Prisma.InstructorProfileUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentTransactionUpdateManyWithoutUserNestedInput
+  lessonProgresses?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  actedNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  wishlists?: Prisma.WishlistUpdateManyWithoutUserNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
+  products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
+  LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
+  LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
+  QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
+  AuditLog?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  paymentMethod?: Prisma.PayoutMethodUpdateManyWithoutInstructorNestedInput
+  financialEntries?: Prisma.FinancialEntryUpdateManyWithoutInstructorNestedInput
+  payouts?: Prisma.PayoutUpdateManyWithoutInstructorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutLessonNotesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locale?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  suspendReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordResetTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordResetExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  failedLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lockUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLogin?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginIP?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollmentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewCount?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  notificationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  orderCount?: Prisma.IntFieldUpdateOperationsInput | number
+  progressesCount?: Prisma.IntFieldUpdateOperationsInput | number
+  wishlistsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedRole?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  studentProfile?: Prisma.StudentProfileUncheckedUpdateOneWithoutUserNestedInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutUserNestedInput
+  lessonProgresses?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  actedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  wishlists?: Prisma.WishlistUncheckedUpdateManyWithoutUserNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
+  LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
+  LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
+  AuditLog?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  paymentMethod?: Prisma.PayoutMethodUncheckedUpdateManyWithoutInstructorNestedInput
+  financialEntries?: Prisma.FinancialEntryUncheckedUpdateManyWithoutInstructorNestedInput
+  payouts?: Prisma.PayoutUncheckedUpdateManyWithoutInstructorNestedInput
+}
+
+export type UserCreateWithoutAdminAccessInput = {
+  id?: string
+  email: string
+  password?: string | null
+  avatarUrl?: string | null
+  locale?: string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  isEmailVerified?: boolean
+  status?: $Enums.UserStatus
+  suspendReason?: string | null
+  adminNote?: string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpires?: Date | string | null
+  passwordResetTokenHash?: string | null
+  passwordResetExpires?: Date | string | null
+  googleId?: string | null
+  loginAttempts?: number
+  failedLoginAt?: Date | string | null
+  lockUntil?: Date | string | null
+  lastLogin?: Date | string | null
+  lastLoginIP?: string | null
+  lastActivityAt?: Date | string | null
+  passwordChangedAt?: Date | string
+  enrollmentCount?: number
+  reviewCount?: number
+  paymentCount?: number
+  notificationCount?: number
+  orderCount?: number
+  progressesCount?: number
+  wishlistsCount?: number
+  assignedRole?: Prisma.UserRoleAssignmentCreateNestedManyWithoutUserInput
+  studentProfile?: Prisma.StudentProfileCreateNestedOneWithoutUserInput
+  instructorProfile?: Prisma.InstructorProfileCreateNestedOneWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentTransactionCreateNestedManyWithoutUserInput
+  lessonProgresses?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  actedNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  wishlists?: Prisma.WishlistCreateNestedManyWithoutUserInput
+  orders?: Prisma.OrderCreateNestedManyWithoutUserInput
+  books?: Prisma.BookCreateNestedManyWithoutOwnerInput
+  products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
+  LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
+  LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
+  QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
+  AuditLog?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  paymentMethod?: Prisma.PayoutMethodCreateNestedManyWithoutInstructorInput
+  financialEntries?: Prisma.FinancialEntryCreateNestedManyWithoutInstructorInput
+  payouts?: Prisma.PayoutCreateNestedManyWithoutInstructorInput
+}
+
+export type UserUncheckedCreateWithoutAdminAccessInput = {
+  id?: string
+  email: string
+  password?: string | null
+  avatarUrl?: string | null
+  locale?: string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  isEmailVerified?: boolean
+  status?: $Enums.UserStatus
+  suspendReason?: string | null
+  adminNote?: string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpires?: Date | string | null
+  passwordResetTokenHash?: string | null
+  passwordResetExpires?: Date | string | null
+  googleId?: string | null
+  loginAttempts?: number
+  failedLoginAt?: Date | string | null
+  lockUntil?: Date | string | null
+  lastLogin?: Date | string | null
+  lastLoginIP?: string | null
+  lastActivityAt?: Date | string | null
+  passwordChangedAt?: Date | string
+  enrollmentCount?: number
+  reviewCount?: number
+  paymentCount?: number
+  notificationCount?: number
+  orderCount?: number
+  progressesCount?: number
+  wishlistsCount?: number
+  assignedRole?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
+  studentProfile?: Prisma.StudentProfileUncheckedCreateNestedOneWithoutUserInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedCreateNestedOneWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutUserInput
+  lessonProgresses?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  actedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  wishlists?: Prisma.WishlistUncheckedCreateNestedManyWithoutUserInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
+  LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
+  LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
+  QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
+  AuditLog?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  paymentMethod?: Prisma.PayoutMethodUncheckedCreateNestedManyWithoutInstructorInput
+  financialEntries?: Prisma.FinancialEntryUncheckedCreateNestedManyWithoutInstructorInput
+  payouts?: Prisma.PayoutUncheckedCreateNestedManyWithoutInstructorInput
+}
+
+export type UserCreateOrConnectWithoutAdminAccessInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminAccessInput, Prisma.UserUncheckedCreateWithoutAdminAccessInput>
+}
+
+export type UserUpsertWithoutAdminAccessInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAdminAccessInput, Prisma.UserUncheckedUpdateWithoutAdminAccessInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminAccessInput, Prisma.UserUncheckedCreateWithoutAdminAccessInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAdminAccessInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAdminAccessInput, Prisma.UserUncheckedUpdateWithoutAdminAccessInput>
+}
+
+export type UserUpdateWithoutAdminAccessInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locale?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  suspendReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordResetTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordResetExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  failedLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lockUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLogin?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginIP?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollmentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewCount?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  notificationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  orderCount?: Prisma.IntFieldUpdateOperationsInput | number
+  progressesCount?: Prisma.IntFieldUpdateOperationsInput | number
+  wishlistsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedRole?: Prisma.UserRoleAssignmentUpdateManyWithoutUserNestedInput
+  studentProfile?: Prisma.StudentProfileUpdateOneWithoutUserNestedInput
+  instructorProfile?: Prisma.InstructorProfileUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentTransactionUpdateManyWithoutUserNestedInput
+  lessonProgresses?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  actedNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  wishlists?: Prisma.WishlistUpdateManyWithoutUserNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
+  products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
+  LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
+  LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
+  QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
+  AuditLog?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  paymentMethod?: Prisma.PayoutMethodUpdateManyWithoutInstructorNestedInput
+  financialEntries?: Prisma.FinancialEntryUpdateManyWithoutInstructorNestedInput
+  payouts?: Prisma.PayoutUpdateManyWithoutInstructorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAdminAccessInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locale?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  suspendReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordResetTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordResetExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  failedLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lockUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLogin?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginIP?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollmentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewCount?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  notificationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  orderCount?: Prisma.IntFieldUpdateOperationsInput | number
+  progressesCount?: Prisma.IntFieldUpdateOperationsInput | number
+  wishlistsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedRole?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  studentProfile?: Prisma.StudentProfileUncheckedUpdateOneWithoutUserNestedInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutUserNestedInput
+  lessonProgresses?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  actedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  wishlists?: Prisma.WishlistUncheckedUpdateManyWithoutUserNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
+  LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
+  LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
+  AuditLog?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  paymentMethod?: Prisma.PayoutMethodUncheckedUpdateManyWithoutInstructorNestedInput
+  financialEntries?: Prisma.FinancialEntryUncheckedUpdateManyWithoutInstructorNestedInput
+  payouts?: Prisma.PayoutUncheckedUpdateManyWithoutInstructorNestedInput
+}
+
+export type UserCreateWithoutPointsEntriesInput = {
+  id?: string
+  email: string
+  password?: string | null
+  avatarUrl?: string | null
+  locale?: string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  isEmailVerified?: boolean
+  status?: $Enums.UserStatus
+  suspendReason?: string | null
+  adminNote?: string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpires?: Date | string | null
+  passwordResetTokenHash?: string | null
+  passwordResetExpires?: Date | string | null
+  googleId?: string | null
+  loginAttempts?: number
+  failedLoginAt?: Date | string | null
+  lockUntil?: Date | string | null
+  lastLogin?: Date | string | null
+  lastLoginIP?: string | null
+  lastActivityAt?: Date | string | null
+  passwordChangedAt?: Date | string
+  enrollmentCount?: number
+  reviewCount?: number
+  paymentCount?: number
+  notificationCount?: number
+  orderCount?: number
+  progressesCount?: number
+  wishlistsCount?: number
+  assignedRole?: Prisma.UserRoleAssignmentCreateNestedManyWithoutUserInput
+  studentProfile?: Prisma.StudentProfileCreateNestedOneWithoutUserInput
+  instructorProfile?: Prisma.InstructorProfileCreateNestedOneWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentTransactionCreateNestedManyWithoutUserInput
+  lessonProgresses?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  actedNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  wishlists?: Prisma.WishlistCreateNestedManyWithoutUserInput
+  orders?: Prisma.OrderCreateNestedManyWithoutUserInput
+  books?: Prisma.BookCreateNestedManyWithoutOwnerInput
+  products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
+  LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  achievements?: Prisma.UserAchievementCreateNestedManyWithoutUserInput
+  LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
+  QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
+  AuditLog?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  paymentMethod?: Prisma.PayoutMethodCreateNestedManyWithoutInstructorInput
+  financialEntries?: Prisma.FinancialEntryCreateNestedManyWithoutInstructorInput
+  payouts?: Prisma.PayoutCreateNestedManyWithoutInstructorInput
+}
+
+export type UserUncheckedCreateWithoutPointsEntriesInput = {
+  id?: string
+  email: string
+  password?: string | null
+  avatarUrl?: string | null
+  locale?: string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  isEmailVerified?: boolean
+  status?: $Enums.UserStatus
+  suspendReason?: string | null
+  adminNote?: string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpires?: Date | string | null
+  passwordResetTokenHash?: string | null
+  passwordResetExpires?: Date | string | null
+  googleId?: string | null
+  loginAttempts?: number
+  failedLoginAt?: Date | string | null
+  lockUntil?: Date | string | null
+  lastLogin?: Date | string | null
+  lastLoginIP?: string | null
+  lastActivityAt?: Date | string | null
+  passwordChangedAt?: Date | string
+  enrollmentCount?: number
+  reviewCount?: number
+  paymentCount?: number
+  notificationCount?: number
+  orderCount?: number
+  progressesCount?: number
+  wishlistsCount?: number
+  assignedRole?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
+  studentProfile?: Prisma.StudentProfileUncheckedCreateNestedOneWithoutUserInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedCreateNestedOneWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutUserInput
+  lessonProgresses?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  actedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  wishlists?: Prisma.WishlistUncheckedCreateNestedManyWithoutUserInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
+  LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  achievements?: Prisma.UserAchievementUncheckedCreateNestedManyWithoutUserInput
+  LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
+  QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
+  AuditLog?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  paymentMethod?: Prisma.PayoutMethodUncheckedCreateNestedManyWithoutInstructorInput
+  financialEntries?: Prisma.FinancialEntryUncheckedCreateNestedManyWithoutInstructorInput
+  payouts?: Prisma.PayoutUncheckedCreateNestedManyWithoutInstructorInput
+}
+
+export type UserCreateOrConnectWithoutPointsEntriesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPointsEntriesInput, Prisma.UserUncheckedCreateWithoutPointsEntriesInput>
+}
+
+export type UserUpsertWithoutPointsEntriesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPointsEntriesInput, Prisma.UserUncheckedUpdateWithoutPointsEntriesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPointsEntriesInput, Prisma.UserUncheckedCreateWithoutPointsEntriesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPointsEntriesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPointsEntriesInput, Prisma.UserUncheckedUpdateWithoutPointsEntriesInput>
+}
+
+export type UserUpdateWithoutPointsEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locale?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  suspendReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordResetTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordResetExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  failedLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lockUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLogin?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginIP?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollmentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewCount?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  notificationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  orderCount?: Prisma.IntFieldUpdateOperationsInput | number
+  progressesCount?: Prisma.IntFieldUpdateOperationsInput | number
+  wishlistsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedRole?: Prisma.UserRoleAssignmentUpdateManyWithoutUserNestedInput
+  studentProfile?: Prisma.StudentProfileUpdateOneWithoutUserNestedInput
+  instructorProfile?: Prisma.InstructorProfileUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentTransactionUpdateManyWithoutUserNestedInput
+  lessonProgresses?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  actedNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  wishlists?: Prisma.WishlistUpdateManyWithoutUserNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
+  products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
+  LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUpdateManyWithoutUserNestedInput
+  LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
+  QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
+  AuditLog?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  paymentMethod?: Prisma.PayoutMethodUpdateManyWithoutInstructorNestedInput
+  financialEntries?: Prisma.FinancialEntryUpdateManyWithoutInstructorNestedInput
+  payouts?: Prisma.PayoutUpdateManyWithoutInstructorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPointsEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locale?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  suspendReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordResetTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordResetExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  failedLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lockUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLogin?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginIP?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollmentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewCount?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  notificationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  orderCount?: Prisma.IntFieldUpdateOperationsInput | number
+  progressesCount?: Prisma.IntFieldUpdateOperationsInput | number
+  wishlistsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedRole?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  studentProfile?: Prisma.StudentProfileUncheckedUpdateOneWithoutUserNestedInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutUserNestedInput
+  lessonProgresses?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  actedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  wishlists?: Prisma.WishlistUncheckedUpdateManyWithoutUserNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
+  LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  achievements?: Prisma.UserAchievementUncheckedUpdateManyWithoutUserNestedInput
+  LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
+  AuditLog?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  paymentMethod?: Prisma.PayoutMethodUncheckedUpdateManyWithoutInstructorNestedInput
+  financialEntries?: Prisma.FinancialEntryUncheckedUpdateManyWithoutInstructorNestedInput
+  payouts?: Prisma.PayoutUncheckedUpdateManyWithoutInstructorNestedInput
+}
+
+export type UserCreateWithoutAchievementsInput = {
+  id?: string
+  email: string
+  password?: string | null
+  avatarUrl?: string | null
+  locale?: string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  isEmailVerified?: boolean
+  status?: $Enums.UserStatus
+  suspendReason?: string | null
+  adminNote?: string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpires?: Date | string | null
+  passwordResetTokenHash?: string | null
+  passwordResetExpires?: Date | string | null
+  googleId?: string | null
+  loginAttempts?: number
+  failedLoginAt?: Date | string | null
+  lockUntil?: Date | string | null
+  lastLogin?: Date | string | null
+  lastLoginIP?: string | null
+  lastActivityAt?: Date | string | null
+  passwordChangedAt?: Date | string
+  enrollmentCount?: number
+  reviewCount?: number
+  paymentCount?: number
+  notificationCount?: number
+  orderCount?: number
+  progressesCount?: number
+  wishlistsCount?: number
+  assignedRole?: Prisma.UserRoleAssignmentCreateNestedManyWithoutUserInput
+  studentProfile?: Prisma.StudentProfileCreateNestedOneWithoutUserInput
+  instructorProfile?: Prisma.InstructorProfileCreateNestedOneWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentTransactionCreateNestedManyWithoutUserInput
+  lessonProgresses?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  actedNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  wishlists?: Prisma.WishlistCreateNestedManyWithoutUserInput
+  orders?: Prisma.OrderCreateNestedManyWithoutUserInput
+  books?: Prisma.BookCreateNestedManyWithoutOwnerInput
+  products?: Prisma.ProductCreateNestedManyWithoutOwnerInput
+  LessonDiscussion?: Prisma.LessonDiscussionCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryCreateNestedManyWithoutUserInput
+  LessonComment?: Prisma.LessonCommentCreateNestedManyWithoutAuthorInput
+  QuizResult?: Prisma.QuizResultCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutUserInput
+  AuditLog?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  paymentMethod?: Prisma.PayoutMethodCreateNestedManyWithoutInstructorInput
+  financialEntries?: Prisma.FinancialEntryCreateNestedManyWithoutInstructorInput
+  payouts?: Prisma.PayoutCreateNestedManyWithoutInstructorInput
+}
+
+export type UserUncheckedCreateWithoutAchievementsInput = {
+  id?: string
+  email: string
+  password?: string | null
+  avatarUrl?: string | null
+  locale?: string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  isEmailVerified?: boolean
+  status?: $Enums.UserStatus
+  suspendReason?: string | null
+  adminNote?: string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpires?: Date | string | null
+  passwordResetTokenHash?: string | null
+  passwordResetExpires?: Date | string | null
+  googleId?: string | null
+  loginAttempts?: number
+  failedLoginAt?: Date | string | null
+  lockUntil?: Date | string | null
+  lastLogin?: Date | string | null
+  lastLoginIP?: string | null
+  lastActivityAt?: Date | string | null
+  passwordChangedAt?: Date | string
+  enrollmentCount?: number
+  reviewCount?: number
+  paymentCount?: number
+  notificationCount?: number
+  orderCount?: number
+  progressesCount?: number
+  wishlistsCount?: number
+  assignedRole?: Prisma.UserRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
+  studentProfile?: Prisma.StudentProfileUncheckedCreateNestedOneWithoutUserInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedCreateNestedOneWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentTransactionUncheckedCreateNestedManyWithoutUserInput
+  lessonProgresses?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  actedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  wishlists?: Prisma.WishlistUncheckedCreateNestedManyWithoutUserInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  books?: Prisma.BookUncheckedCreateNestedManyWithoutOwnerInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutOwnerInput
+  LessonDiscussion?: Prisma.LessonDiscussionUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonNotes?: Prisma.LessonNoteUncheckedCreateNestedManyWithoutUserInput
+  adminAccess?: Prisma.AdminAccessUncheckedCreateNestedOneWithoutUserInput
+  pointsEntries?: Prisma.PointsEntryUncheckedCreateNestedManyWithoutUserInput
+  LessonComment?: Prisma.LessonCommentUncheckedCreateNestedManyWithoutAuthorInput
+  QuizResult?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutUserInput
+  AuditLog?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  paymentMethod?: Prisma.PayoutMethodUncheckedCreateNestedManyWithoutInstructorInput
+  financialEntries?: Prisma.FinancialEntryUncheckedCreateNestedManyWithoutInstructorInput
+  payouts?: Prisma.PayoutUncheckedCreateNestedManyWithoutInstructorInput
+}
+
+export type UserCreateOrConnectWithoutAchievementsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAchievementsInput, Prisma.UserUncheckedCreateWithoutAchievementsInput>
+}
+
+export type UserUpsertWithoutAchievementsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAchievementsInput, Prisma.UserUncheckedUpdateWithoutAchievementsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAchievementsInput, Prisma.UserUncheckedCreateWithoutAchievementsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAchievementsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAchievementsInput, Prisma.UserUncheckedUpdateWithoutAchievementsInput>
+}
+
+export type UserUpdateWithoutAchievementsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locale?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  suspendReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordResetTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordResetExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  failedLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lockUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLogin?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginIP?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollmentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewCount?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  notificationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  orderCount?: Prisma.IntFieldUpdateOperationsInput | number
+  progressesCount?: Prisma.IntFieldUpdateOperationsInput | number
+  wishlistsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedRole?: Prisma.UserRoleAssignmentUpdateManyWithoutUserNestedInput
+  studentProfile?: Prisma.StudentProfileUpdateOneWithoutUserNestedInput
+  instructorProfile?: Prisma.InstructorProfileUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentTransactionUpdateManyWithoutUserNestedInput
+  lessonProgresses?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  actedNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  wishlists?: Prisma.WishlistUpdateManyWithoutUserNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  books?: Prisma.BookUpdateManyWithoutOwnerNestedInput
+  products?: Prisma.ProductUpdateManyWithoutOwnerNestedInput
+  LessonDiscussion?: Prisma.LessonDiscussionUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUpdateManyWithoutUserNestedInput
+  LessonComment?: Prisma.LessonCommentUpdateManyWithoutAuthorNestedInput
+  QuizResult?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutUserNestedInput
+  AuditLog?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  paymentMethod?: Prisma.PayoutMethodUpdateManyWithoutInstructorNestedInput
+  financialEntries?: Prisma.FinancialEntryUpdateManyWithoutInstructorNestedInput
+  payouts?: Prisma.PayoutUpdateManyWithoutInstructorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAchievementsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locale?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  suspendReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordResetTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordResetExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  failedLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lockUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLogin?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginIP?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollmentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewCount?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  notificationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  orderCount?: Prisma.IntFieldUpdateOperationsInput | number
+  progressesCount?: Prisma.IntFieldUpdateOperationsInput | number
+  wishlistsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  assignedRole?: Prisma.UserRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  studentProfile?: Prisma.StudentProfileUncheckedUpdateOneWithoutUserNestedInput
+  instructorProfile?: Prisma.InstructorProfileUncheckedUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentTransactionUncheckedUpdateManyWithoutUserNestedInput
+  lessonProgresses?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  actedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  wishlists?: Prisma.WishlistUncheckedUpdateManyWithoutUserNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  books?: Prisma.BookUncheckedUpdateManyWithoutOwnerNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutOwnerNestedInput
+  LessonDiscussion?: Prisma.LessonDiscussionUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonNotes?: Prisma.LessonNoteUncheckedUpdateManyWithoutUserNestedInput
+  adminAccess?: Prisma.AdminAccessUncheckedUpdateOneWithoutUserNestedInput
+  pointsEntries?: Prisma.PointsEntryUncheckedUpdateManyWithoutUserNestedInput
+  LessonComment?: Prisma.LessonCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  QuizResult?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
+  assignmentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutUserNestedInput
+  AuditLog?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  paymentMethod?: Prisma.PayoutMethodUncheckedUpdateManyWithoutInstructorNestedInput
+  financialEntries?: Prisma.FinancialEntryUncheckedUpdateManyWithoutInstructorNestedInput
   payouts?: Prisma.PayoutUncheckedUpdateManyWithoutInstructorNestedInput
 }
 
@@ -7390,6 +8898,9 @@ export type UserCountOutputType = {
   books: number
   products: number
   LessonDiscussion: number
+  lessonNotes: number
+  pointsEntries: number
+  achievements: number
   LessonComment: number
   QuizResult: number
   assignmentSubmissions: number
@@ -7415,6 +8926,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   books?: boolean | UserCountOutputTypeCountBooksArgs
   products?: boolean | UserCountOutputTypeCountProductsArgs
   LessonDiscussion?: boolean | UserCountOutputTypeCountLessonDiscussionArgs
+  lessonNotes?: boolean | UserCountOutputTypeCountLessonNotesArgs
+  pointsEntries?: boolean | UserCountOutputTypeCountPointsEntriesArgs
+  achievements?: boolean | UserCountOutputTypeCountAchievementsArgs
   LessonComment?: boolean | UserCountOutputTypeCountLessonCommentArgs
   QuizResult?: boolean | UserCountOutputTypeCountQuizResultArgs
   assignmentSubmissions?: boolean | UserCountOutputTypeCountAssignmentSubmissionsArgs
@@ -7542,6 +9056,27 @@ export type UserCountOutputTypeCountLessonDiscussionArgs<ExtArgs extends runtime
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountLessonNotesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LessonNoteWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPointsEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PointsEntryWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAchievementsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserAchievementWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountLessonCommentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.LessonCommentWhereInput
 }
@@ -7638,6 +9173,10 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   books?: boolean | Prisma.User$booksArgs<ExtArgs>
   products?: boolean | Prisma.User$productsArgs<ExtArgs>
   LessonDiscussion?: boolean | Prisma.User$LessonDiscussionArgs<ExtArgs>
+  lessonNotes?: boolean | Prisma.User$lessonNotesArgs<ExtArgs>
+  adminAccess?: boolean | Prisma.User$adminAccessArgs<ExtArgs>
+  pointsEntries?: boolean | Prisma.User$pointsEntriesArgs<ExtArgs>
+  achievements?: boolean | Prisma.User$achievementsArgs<ExtArgs>
   LessonComment?: boolean | Prisma.User$LessonCommentArgs<ExtArgs>
   QuizResult?: boolean | Prisma.User$QuizResultArgs<ExtArgs>
   assignmentSubmissions?: boolean | Prisma.User$assignmentSubmissionsArgs<ExtArgs>
@@ -7769,6 +9308,10 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   books?: boolean | Prisma.User$booksArgs<ExtArgs>
   products?: boolean | Prisma.User$productsArgs<ExtArgs>
   LessonDiscussion?: boolean | Prisma.User$LessonDiscussionArgs<ExtArgs>
+  lessonNotes?: boolean | Prisma.User$lessonNotesArgs<ExtArgs>
+  adminAccess?: boolean | Prisma.User$adminAccessArgs<ExtArgs>
+  pointsEntries?: boolean | Prisma.User$pointsEntriesArgs<ExtArgs>
+  achievements?: boolean | Prisma.User$achievementsArgs<ExtArgs>
   LessonComment?: boolean | Prisma.User$LessonCommentArgs<ExtArgs>
   QuizResult?: boolean | Prisma.User$QuizResultArgs<ExtArgs>
   assignmentSubmissions?: boolean | Prisma.User$assignmentSubmissionsArgs<ExtArgs>
@@ -7801,6 +9344,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     books: Prisma.$BookPayload<ExtArgs>[]
     products: Prisma.$ProductPayload<ExtArgs>[]
     LessonDiscussion: Prisma.$LessonDiscussionPayload<ExtArgs>[]
+    lessonNotes: Prisma.$LessonNotePayload<ExtArgs>[]
+    adminAccess: Prisma.$AdminAccessPayload<ExtArgs> | null
+    pointsEntries: Prisma.$PointsEntryPayload<ExtArgs>[]
+    achievements: Prisma.$UserAchievementPayload<ExtArgs>[]
     LessonComment: Prisma.$LessonCommentPayload<ExtArgs>[]
     QuizResult: Prisma.$QuizResultPayload<ExtArgs>[]
     assignmentSubmissions: Prisma.$AssignmentSubmissionPayload<ExtArgs>[]
@@ -8252,6 +9799,10 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   books<T extends Prisma.User$booksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$booksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   products<T extends Prisma.User$productsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$productsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   LessonDiscussion<T extends Prisma.User$LessonDiscussionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$LessonDiscussionArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonDiscussionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  lessonNotes<T extends Prisma.User$lessonNotesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$lessonNotesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  adminAccess<T extends Prisma.User$adminAccessArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$adminAccessArgs<ExtArgs>>): Prisma.Prisma__AdminAccessClient<runtime.Types.Result.GetResult<Prisma.$AdminAccessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  pointsEntries<T extends Prisma.User$pointsEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$pointsEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PointsEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  achievements<T extends Prisma.User$achievementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$achievementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserAchievementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   LessonComment<T extends Prisma.User$LessonCommentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$LessonCommentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   QuizResult<T extends Prisma.User$QuizResultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$QuizResultArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuizResultPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignmentSubmissions<T extends Prisma.User$assignmentSubmissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignmentSubmissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssignmentSubmissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -9102,6 +10653,97 @@ export type User$LessonDiscussionArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.LessonDiscussionScalarFieldEnum | Prisma.LessonDiscussionScalarFieldEnum[]
+}
+
+/**
+ * User.lessonNotes
+ */
+export type User$lessonNotesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LessonNote
+   */
+  select?: Prisma.LessonNoteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LessonNote
+   */
+  omit?: Prisma.LessonNoteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LessonNoteInclude<ExtArgs> | null
+  where?: Prisma.LessonNoteWhereInput
+  orderBy?: Prisma.LessonNoteOrderByWithRelationInput | Prisma.LessonNoteOrderByWithRelationInput[]
+  cursor?: Prisma.LessonNoteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LessonNoteScalarFieldEnum | Prisma.LessonNoteScalarFieldEnum[]
+}
+
+/**
+ * User.adminAccess
+ */
+export type User$adminAccessArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdminAccess
+   */
+  select?: Prisma.AdminAccessSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdminAccess
+   */
+  omit?: Prisma.AdminAccessOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminAccessInclude<ExtArgs> | null
+  where?: Prisma.AdminAccessWhereInput
+}
+
+/**
+ * User.pointsEntries
+ */
+export type User$pointsEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PointsEntry
+   */
+  select?: Prisma.PointsEntrySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PointsEntry
+   */
+  omit?: Prisma.PointsEntryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PointsEntryInclude<ExtArgs> | null
+  where?: Prisma.PointsEntryWhereInput
+  orderBy?: Prisma.PointsEntryOrderByWithRelationInput | Prisma.PointsEntryOrderByWithRelationInput[]
+  cursor?: Prisma.PointsEntryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PointsEntryScalarFieldEnum | Prisma.PointsEntryScalarFieldEnum[]
+}
+
+/**
+ * User.achievements
+ */
+export type User$achievementsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserAchievement
+   */
+  select?: Prisma.UserAchievementSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserAchievement
+   */
+  omit?: Prisma.UserAchievementOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserAchievementInclude<ExtArgs> | null
+  where?: Prisma.UserAchievementWhereInput
+  orderBy?: Prisma.UserAchievementOrderByWithRelationInput | Prisma.UserAchievementOrderByWithRelationInput[]
+  cursor?: Prisma.UserAchievementWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserAchievementScalarFieldEnum | Prisma.UserAchievementScalarFieldEnum[]
 }
 
 /**

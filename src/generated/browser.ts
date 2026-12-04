@@ -273,6 +273,13 @@ export type AuditLog = Prisma.AuditLogModel
  */
 export type PlatformSettings = Prisma.PlatformSettingsModel
 /**
+ * Model SiteAppearance
+ * Site-wide look & feel, edited from the admin panel (singleton row, id = "default").
+ * Font fields hold keys from the server allowlist (src/modules/appearance/appearance.constants.ts),
+ * never raw CSS. Colors are validated #RRGGBB hex strings.
+ */
+export type SiteAppearance = Prisma.SiteAppearanceModel
+/**
  * Model Product
  * 
  */
@@ -292,3 +299,77 @@ export type FinancialEntry = Prisma.FinancialEntryModel
  * 
  */
 export type PayoutItem = Prisma.PayoutItemModel
+/**
+ * Model Coupon
+ * Discount codes applied at checkout. Admin coupons are paid for by the
+ * platform; instructor coupons by that instructor.
+ */
+export type Coupon = Prisma.CouponModel
+/**
+ * Model CouponRedemption
+ * One row per order that used a coupon. Orders that fail or are cancelled
+ * do not count towards usage limits.
+ */
+export type CouponRedemption = Prisma.CouponRedemptionModel
+/**
+ * Model Bundle
+ * An instructor's offer of several of their own courses and e-books for one
+ * price. At checkout the bundle price is split across its lines in proportion
+ * to their normal prices, so earnings and commission follow the bundle price.
+ */
+export type Bundle = Prisma.BundleModel
+/**
+ * Model BundleItem
+ * A course or an e-book in a bundle (exactly one of courseId and bookId).
+ */
+export type BundleItem = Prisma.BundleItemModel
+/**
+ * Model CourierSetting
+ * Admin switches per courier. A courier gets parcels only when it is
+ * integrated in code, has credentials, is enabled and is not paused.
+ */
+export type CourierSetting = Prisma.CourierSettingModel
+/**
+ * Model LessonNote
+ * A learner's private note on a lesson, optionally pinned to a video time.
+ */
+export type LessonNote = Prisma.LessonNoteModel
+/**
+ * Model Broadcast
+ * An in-app announcement an admin sent to many users at once. Each
+ * recipient gets a Notification row with entityType BROADCAST.
+ */
+export type Broadcast = Prisma.BroadcastModel
+/**
+ * Model ContentPage
+ * Editable site pages such as Terms, Privacy and Refund policy.
+ */
+export type ContentPage = Prisma.ContentPageModel
+/**
+ * Model AdminAccess
+ * Limits what an admin can open. No row means full access, which is how
+ * every admin worked before; a row restricts the admin to its permissions.
+ */
+export type AdminAccess = Prisma.AdminAccessModel
+/**
+ * Model PointsEntry
+ * Every point a learner earns or loses, so totals can always be explained.
+ * The unique key makes each award happen once per source.
+ */
+export type PointsEntry = Prisma.PointsEntryModel
+/**
+ * Model UserAchievement
+ * 
+ */
+export type UserAchievement = Prisma.UserAchievementModel
+/**
+ * Model GamificationSettings
+ * Points per action and instructor tier thresholds; one row, edited by admins.
+ */
+export type GamificationSettings = Prisma.GamificationSettingsModel
+/**
+ * Model InstructorBadge
+ * Current instructor tier. computedTier comes from the rules; an admin
+ * override (manualTier) wins when set. PREMIUM is manual only.
+ */
+export type InstructorBadge = Prisma.InstructorBadgeModel

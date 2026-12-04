@@ -6,6 +6,9 @@ import { AppError } from '../../middleware/errorHandler.js';
 import { calculateShippingCost, getDeliveryArea } from '../../services/shipping.service.js';
 import { money, scaled } from '../finance/finance.math.js';
 import type { EPSPayload } from './order.validation.js';
+import { applyCoupon } from '../coupon/coupon.service.js';
+import { applyBundles, BundleRuleError, bundleKey } from '../bundle/bundle.logic.js';
+import { loadBundleRules } from '../bundle/bundle.service.js';
 
 type CheckoutInput = EPSPayload['body'];
 export function effectiveCoursePrice(
@@ -37,6 +40,9 @@ export function checkoutFingerprint(data: CheckoutInput): string {
           .map(p => `${p.productId}:${p.quantity}`)
           .sort(),
         paymentMethod: data.paymentMethod,
+        coupon: data.couponCode ?? null,
+        bundles: [...(data.bundleIds ?? [])].sort(),
+        courier: data.courier ?? null,
         shipping: data.shippingDetails,
         expectedTotal: data.expectedTotal,
       })
@@ -47,7 +53,8 @@ export function checkoutFingerprint(data: CheckoutInput): string {
 export async function buildCheckoutQuote(
   tx: Prisma.TransactionClient,
   data: CheckoutInput,
-  userId: string
+  userId: string,
+  { lockCoupon = false }: { lockCoupon?: boolean } = {}
 ) {
   const ids = data.orderSummary.items.courses.map(c => c.id);
   const bookIds = data.orderSummary.items.books.map(b => b.id);
@@ -100,6 +107,7 @@ export async function buildCheckoutQuote(
       weight: true,
       stock: true,
       ownerId: true,
+      owner: { select: { instructorProfile: { select: { id: true } } } },
     },
   });
   if (products.length !== productIds.length) {
@@ -118,6 +126,7 @@ export async function buildCheckoutQuote(
         discountPrice: true,
         discountEndDate: true,
         isDiscountActive: true,
+        createdById: true,
       },
     }),
     tx.book.findMany({
@@ -132,6 +141,7 @@ export async function buildCheckoutQuote(
         weight: true,
         stock: true,
         formats: true,
+        owner: { select: { instructorProfile: { select: { id: true } } } },
       },
     }),
     tx.enrollment.findMany({
@@ -164,7 +174,12 @@ export async function buildCheckoutQuote(
     price: string;
     quantity: number;
     originalPrice?: string;
+    discountAmount?: string;
+    bundleId?: string;
   }[] = [];
+  // InstructorProfile id that owns each line (same order as items); used to
+  // limit instructor coupons to that instructor's own items.
+  const lineOwners: (string | null)[] = [];
   for (const entry of productQuantities) {
     const product = products.find(p => p.id === entry.productId)!;
     if (!Number.isInteger(entry.quantity) || entry.quantity < 1 || entry.quantity > 100) {
@@ -176,6 +191,7 @@ export async function buildCheckoutQuote(
     const line = scaled(String(product.approvedPrice)) * BigInt(entry.quantity);
     subtotal += line;
     totalWeight += (product.weight / 1000) * entry.quantity;
+    lineOwners.push(product.owner.instructorProfile?.id ?? null);
     items.push({
       productId: product.id,
       title: product.title,
@@ -187,6 +203,7 @@ export async function buildCheckoutQuote(
   for (const course of courses) {
     const price = effectiveCoursePrice(course);
     subtotal += scaled(price);
+    lineOwners.push(course.createdById ?? null);
     items.push({
       courseId: course.id,
       title: course.title,
@@ -223,6 +240,7 @@ export async function buildCheckoutQuote(
     if (physical) {
       totalWeight += Number(book.weight) * entry.quantity;
     }
+    lineOwners.push(book.owner?.instructorProfile?.id ?? null);
     items.push({
       bookId: book.id,
       title: book.title,
@@ -231,6 +249,40 @@ export async function buildCheckoutQuote(
       quantity: entry.quantity,
     });
   }
+  // Bundles: the lines a bundle covers are re-priced to their share of the
+  // bundle price, before any coupon, so commission follows the bundle price.
+  let bundles: { id: string; title: string; savings: number }[] = [];
+  let bundleSavings = 0n;
+  if (data.bundleIds?.length) {
+    const rules = await loadBundleRules(tx, data.bundleIds);
+    let applied;
+    try {
+      applied = applyBundles(
+        items.map(item => ({
+          key: item.courseId
+            ? bundleKey('course', item.courseId)
+            : item.bookId && item.format === 'DIGITAL' && item.quantity === 1
+              ? bundleKey('ebook', item.bookId)
+              : null,
+          amount: scaled(item.price),
+        })),
+        rules
+      );
+    } catch (error) {
+      if (error instanceof BundleRuleError) {throw new AppError(error.message, error.statusCode);}
+      throw error;
+    }
+    applied.amounts.forEach((amount, i) => {
+      if (applied.bundleIds[i]) {
+        items[i].price = money(amount);
+        items[i].bundleId = applied.bundleIds[i]!;
+      }
+    });
+    bundleSavings = applied.bundles.reduce((sum, b) => sum + b.savings, 0n);
+    subtotal -= bundleSavings;
+    bundles = applied.bundles.map(b => ({ id: b.id, title: b.title, savings: Number(money(b.savings)) }));
+  }
+
   const hasPhysicalItems = items.some(i => i.format === 'PHYSICAL');
   const deliveryArea =
     hasPhysicalItems && data.shippingDetails
@@ -240,10 +292,38 @@ export async function buildCheckoutQuote(
         })
       : null;
   const shippingCost = deliveryArea ? calculateShippingCost(deliveryArea, totalWeight) : 0;
-  const total = subtotal + scaled(String(shippingCost));
+
+  // Coupon: discount only items in its scope, never shipping. The discount is
+  // stored per line so the finance split per instructor stays exact.
+  let discount = 0n;
+  let coupon: { id: string; code: string; discount: number } | null = null;
+  if (data.couponCode) {
+    const applied = await applyCoupon(
+      tx,
+      data.couponCode,
+      userId,
+      items.map((item, i) => ({
+        kind: item.courseId ? 'course' : item.bookId ? 'book' : 'product',
+        amount: scaled(item.price),
+        ownerId: lineOwners[i] ?? null,
+      })),
+      { lock: lockCoupon }
+    );
+    discount = applied.result.discount;
+    applied.result.lineDiscounts.forEach((lineDiscount, i) => {
+      items[i].discountAmount = money(lineDiscount);
+    });
+    coupon = { id: applied.id, code: applied.code, discount: Number(money(discount)) };
+  }
+
+  const total = subtotal - discount + scaled(String(shippingCost));
   return {
     items,
     subtotal: Number(money(subtotal)),
+    discount: Number(money(discount)),
+    coupon,
+    bundles,
+    bundleSavings: Number(money(bundleSavings)),
     shippingCost,
     total: Number(money(total)),
     totalWeight,

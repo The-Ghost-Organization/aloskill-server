@@ -35,14 +35,12 @@ import {
   type Prisma,
 } from '../../generated/client.js';
 import { calculateShippingCost, getDeliveryArea } from '../../services/shipping.service.js';
-import {
-  createSteadfastConsignment,
-  getSteadfastStatusByTrackingCode,
-  type SteadfastDeliveryStatus,
-} from '../../services/steadfastCourier.service.js';
-import { decryptPhoneNumber } from '../../utils/phoneNumber.js';
+import { COURIERS, type CourierProgress, courierAdapter } from '../../services/couriers/courierRegistry.js';
+import { assertCourierAvailable, chooseCourier } from './courier.settings.js';
+import { decryptPhoneNumber, encryptPhoneNumber } from '../../utils/phoneNumber.js';
 import { notificationService } from '../notification/notification.service.js';
 import type { EPSPayload, UddoktapayPayload } from './order.validation.js';
+import { AdminOrderStatusSchema, AdminOrdersQuerySchema } from './order.admin.validation.js';
 
 const notifyOrder = async (
   orderId: string,
@@ -135,16 +133,12 @@ const assertInstructorCanPurchaseCourses = async (
   }
 };
 
-const courierOrderStatus: Partial<Record<SteadfastDeliveryStatus, OrderStatus>> = {
-  in_review: OrderStatus.PROCESSING,
-  pending: OrderStatus.SHIPPED,
-  delivered_approval_pending: OrderStatus.OUT_FOR_DELIVERY,
-  partial_delivered_approval_pending: OrderStatus.OUT_FOR_DELIVERY,
-  cancelled_approval_pending: OrderStatus.CANCELLED,
+const progressToOrderStatus: Partial<Record<CourierProgress, OrderStatus>> = {
+  processing: OrderStatus.PROCESSING,
+  shipped: OrderStatus.SHIPPED,
+  out_for_delivery: OrderStatus.OUT_FOR_DELIVERY,
   delivered: OrderStatus.DELIVERED,
-  partial_delivered: OrderStatus.DELIVERED,
   cancelled: OrderStatus.CANCELLED,
-  hold: OrderStatus.PROCESSING,
 };
 
 type EPSInitializeResponse = {
@@ -286,6 +280,22 @@ const createCourierConsignmentForOrder = async (orderId: string) => {
     return null;
   }
 
+  // Buyer's courier if it is taking parcels, else the next available one.
+  const chosen = await executeDbOperation(prisma => chooseCourier(prisma, order.preferredCourier));
+  if (!chosen) {
+    await executeDbOperation(prisma =>
+      prisma.order.updateMany({
+        where: { id: order.id, courierTrackingCode: null, NOT: { courierStatus: 'creating' } },
+        data: {
+          courierStatus: 'awaiting_courier',
+          courierLastError: 'No courier is taking parcels right now. Turn one on in Admin → Orders → Couriers, then send it again.',
+        },
+      })
+    );
+    return null;
+  }
+  const adapter = COURIERS[chosen];
+
   const claim = await executeDbOperation(prisma =>
     prisma.order.updateMany({
       where: {
@@ -305,7 +315,7 @@ const createCourierConsignmentForOrder = async (orderId: string) => {
       .map(item => `${item.book?.title ?? item.product?.title ?? 'Product'} x${item.quantity}`)
       .join(', ');
     const address = order.shippingAddress;
-    const consignment = await createSteadfastConsignment({
+    const consignment = await adapter.createConsignment({
       invoice: order.id,
       recipientName: address.fullName,
       recipientPhone: address.phone,
@@ -322,29 +332,29 @@ const createCourierConsignmentForOrder = async (orderId: string) => {
         prisma.order.update({
           where: { id: order.id },
           data: {
-            courierName: Courier.STEADFAST,
-            courierConsignmentId: String(consignment.consignment_id),
-            courierTrackingCode: consignment.tracking_code,
+            courierName: chosen as Courier,
+            courierConsignmentId: consignment.consignmentId,
+            courierTrackingCode: consignment.trackingCode,
             courierStatus: consignment.status,
             courierStatusUpdatedAt: new Date(),
             courierLastError: null,
-            status: courierOrderStatus[consignment.status] ?? OrderStatus.PROCESSING,
+            status: progressToOrderStatus[adapter.progress(consignment.status)] ?? OrderStatus.PROCESSING,
           },
         }),
         prisma.orderItem.updateMany({
           where: { orderId: order.id, format: PurchaseFormat.PHYSICAL },
           data: {
-            courierName: Courier.STEADFAST,
-            trackingNumber: consignment.tracking_code,
+            courierName: chosen as Courier,
+            trackingNumber: consignment.trackingCode,
             status: OrderItemStatus.SHIPPED,
             shippedAt: new Date(),
           },
         }),
       ])
     );
-    return consignment.tracking_code;
+    return consignment.trackingCode;
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown Steadfast error';
+    const message = error instanceof Error ? `${adapter.label}: ${error.message}` : `Unknown ${adapter.label} error`;
     await executeDbOperation(prisma =>
       prisma.order.update({
         where: { id: order.id },
@@ -448,7 +458,11 @@ const createPayment = async (req: Request) => {
         ? userData.instructorProfile.encryptedPhone
         : '';
 
-      const phoneNumber = decryptPhoneNumber(encryptedStudentPhone || encryptedInstructorPhone);
+      const encryptedPhone = encryptedStudentPhone || encryptedInstructorPhone;
+      if (!encryptedPhone) {
+        throw new AppError('Add a phone number to your profile before paying online.', 400);
+      }
+      const phoneNumber = decryptPhoneNumber(encryptedPhone);
 
       const courses = await tx.course.findMany({
         where: { id: { in: courseIds }, deletedAt: null },
@@ -1166,7 +1180,24 @@ const getCheckoutQuote = async (req: Request) => {
           userId,
           data.orderSummary.items.courses.map(course => course.id)
         );
-        return buildCheckoutQuote(tx, data, userId);
+        const quote = await buildCheckoutQuote(tx, data, userId);
+        // Tell checkout to ask for a mobile number only when online payment
+        // needs one and we have none yet (no shipping phone, none on profile).
+        const profile = await tx.user.findUnique({
+          where: { id: userId },
+          select: {
+            studentProfile: { select: { encryptedPhone: true } },
+            instructorProfile: { select: { encryptedPhone: true } },
+          },
+        });
+        const needsContactPhone =
+          quote.paymentRequired &&
+          data.paymentMethod !== 'CASH_ON_DELIVERY' &&
+          !data.shippingDetails?.phoneNumber &&
+          !data.contactPhone &&
+          !profile?.studentProfile?.encryptedPhone &&
+          !profile?.instructorProfile?.encryptedPhone;
+        return { ...quote, needsContactPhone };
       }),
     'Calculate checkout total'
   );
@@ -1259,9 +1290,12 @@ const createOrderWithEPS = async (req: Request) => {
         userData.id,
         sessionCourses.map(course => course.id)
       );
-      const quote = await buildCheckoutQuote(tx, data, userData.id);
+      const quote = await buildCheckoutQuote(tx, data, userData.id, { lockCoupon: true });
       assertCheckoutTotal(quote, data.expectedTotal);
       const { total, shippingCost, totalWeight, hasPhysicalItems, deliveryArea } = quote;
+      if (hasPhysicalItems && data.courier) {
+        await assertCourierAvailable(tx, data.courier);
+      }
       if (quote.needsShipping) {
         throw new AppError('Shipping details are required for physical items.', 400);
       }
@@ -1275,13 +1309,22 @@ const createOrderWithEPS = async (req: Request) => {
         total > 0 &&
         !isCashOnDelivery &&
         !shippingDetails?.phoneNumber &&
+        !data.contactPhone &&
         !userData.studentProfile?.encryptedPhone &&
         !userData.instructorProfile?.encryptedPhone
       ) {
-        throw new AppError(
-          'Add a phone number to your profile before proceeding to online payment.',
-          400
-        );
+        throw new AppError('Enter your mobile number to continue to online payment.', 400);
+      }
+      // Remember the first phone a student gives at checkout so we never ask again.
+      const phoneToRemember = data.contactPhone ?? shippingDetails?.phoneNumber;
+      if (phoneToRemember && userData.studentProfile && !userData.studentProfile.encryptedPhone) {
+        await tx.studentProfile.update({
+          where: { userId: userData.id },
+          data: {
+            encryptedPhone: encryptPhoneNumber(phoneToRemember),
+            phoneLastFour: phoneToRemember.slice(-4),
+          },
+        });
       }
       for (const item of quote.items.filter(item => item.format === 'PHYSICAL')) {
         const result = item.productId
@@ -1303,12 +1346,14 @@ const createOrderWithEPS = async (req: Request) => {
         }
       }
       const orderItemsData = quote.items.map(
-        ({ productId, courseId, bookId, format, price, quantity }) => ({
+        ({ productId, courseId, bookId, format, price, quantity, discountAmount, bundleId }) => ({
           productId,
+          bundleId,
           courseId,
           bookId,
           format,
           price,
+          discountAmount: discountAmount ?? '0.00',
           quantity,
         })
       );
@@ -1344,6 +1389,10 @@ const createOrderWithEPS = async (req: Request) => {
           : PaymentMethod.ONLINE_PAYMENT,
         shippingCost,
         totalWeight,
+        ...(hasPhysicalItems && data.courier ? { preferredCourier: data.courier } : {}),
+        ...(quote.coupon
+          ? { couponId: quote.coupon.id, couponCode: quote.coupon.code, discountAmount: quote.discount }
+          : {}),
         stockReservationExpiresAt:
           total === 0 || isCashOnDelivery ? null : new Date(Date.now() + 15 * 60 * 1000),
         orderItems: {
@@ -1381,6 +1430,16 @@ const createOrderWithEPS = async (req: Request) => {
           shippingAddress: true,
         },
       });
+      if (quote.coupon) {
+        await tx.couponRedemption.create({
+          data: {
+            couponId: quote.coupon.id,
+            userId: userData.id,
+            orderId: orderData.id,
+            discountAmount: quote.discount,
+          },
+        });
+      }
       if (total === 0) {
         await completeNoPaymentOrder(tx, orderData.id);
       }
@@ -1485,7 +1544,7 @@ const createOrderWithEPS = async (req: Request) => {
     : createOrder.instructorProfile?.encryptedPhone
       ? decryptPhoneNumber(createOrder.instructorProfile.encryptedPhone)
       : null;
-  const customerPhone = shippingDetails?.phoneNumber ?? profilePhone;
+  const customerPhone = shippingDetails?.phoneNumber ?? data.contactPhone ?? profilePhone;
   if (!customerPhone) {
     throw new Error('A customer phone number is required for EPS payment.');
   }
@@ -1746,7 +1805,7 @@ const verifyEPSPaymentByTransactionId = async (
                 {
                   userId: localPayment.userId,
                   courseId: item.courseId,
-                  pricePaid: item.price,
+                  pricePaid: item.price.minus(item.discountAmount),
                   originalPriceAtTime: item.price,
                   status: EnrollmentStatus.ACTIVE,
                 },
@@ -1756,7 +1815,7 @@ const verifyEPSPaymentByTransactionId = async (
             const course = await tx.course.update({
               where: { id: item.courseId },
               data: {
-                totalRevenueAmount: { increment: item.price },
+                totalRevenueAmount: { increment: item.price.minus(item.discountAmount) },
                 ...(enrollment.count ? { enrollmentCount: { increment: 1 } } : {}),
               },
               select: { createdById: true },
@@ -1765,7 +1824,7 @@ const verifyEPSPaymentByTransactionId = async (
               await tx.instructorProfile.update({
                 where: { id: course.createdById },
                 data: {
-                  totalRevenueAmount: { increment: item.price },
+                  totalRevenueAmount: { increment: item.price.minus(item.discountAmount) },
                   ...(enrollment.count ? { totalStudents: { increment: 1 } } : {}),
                 },
               });
@@ -1777,7 +1836,7 @@ const verifyEPSPaymentByTransactionId = async (
           if (item.bookId) {
             await tx.book.update({
               where: { id: item.bookId },
-              data: { totalEarning: { increment: item.price } },
+              data: { totalEarning: { increment: item.price.minus(item.discountAmount) } },
             });
             await tx.wishlist.deleteMany({
               where: { userId: localPayment.userId, bookId: item.bookId },
@@ -1887,30 +1946,26 @@ const reconcilePendingEPSPayments = async () => {
 
 // for EPS payment system End
 
-const refreshMyOrderTracking = async (req: Request) => {
-  const userEmail = req.user?.email;
-  const orderId = req.params.orderId as string;
-  if (!userEmail) {
-    throw new Error('Unauthorized');
-  }
-
+const refreshOrderTracking = async (orderId: string, where: Prisma.OrderWhereInput) => {
   const order = await executeDbOperation(prisma =>
     prisma.order.findFirst({
-      where: { id: orderId, user: { email: userEmail } },
-      select: { id: true, courierTrackingCode: true, courierStatus: true },
+      where: { id: orderId, ...where },
+      select: { id: true, courierTrackingCode: true, courierStatus: true, courierName: true },
     })
   );
   if (!order) {
     throw new Error('Order not found');
   }
+  const adapter = courierAdapter(order.courierName);
   if (!order.courierTrackingCode) {
     return { trackingAvailable: false, courierStatus: null };
   }
 
-  const courierStatus = await getSteadfastStatusByTrackingCode(order.courierTrackingCode);
-  const mappedOrderStatus = courierOrderStatus[courierStatus];
-  const delivered = courierStatus === 'delivered' || courierStatus === 'partial_delivered';
-  const cancelled = courierStatus === 'cancelled' || courierStatus === 'cancelled_approval_pending';
+  const courierStatus = await adapter.getStatus(order.courierTrackingCode);
+  const progress = adapter.progress(courierStatus);
+  const mappedOrderStatus = progressToOrderStatus[progress];
+  const delivered = progress === 'delivered';
+  const cancelled = progress === 'cancelled';
 
   await executeDbOperation(prisma =>
     prisma.$transaction([
@@ -1946,6 +2001,14 @@ const refreshMyOrderTracking = async (req: Request) => {
   }
 
   return { trackingAvailable: true, courierStatus };
+};
+
+const refreshMyOrderTracking = async (req: Request) => {
+  const userEmail = req.user?.email;
+  if (!userEmail) {
+    throw new Error('Unauthorized');
+  }
+  return refreshOrderTracking(req.params.orderId as string, { user: { email: userEmail } });
 };
 
 const getShippingQuote = async (req: Request) => {
@@ -1995,6 +2058,8 @@ const getMyOrders = async (req: Request) => {
         courierStatus: true,
         courierStatusUpdatedAt: true,
         courierLastError: true,
+        couponCode: true,
+        discountAmount: true,
         createdAt: true,
         updatedAt: true,
         shippingAddress: true,
@@ -2022,6 +2087,7 @@ const getMyOrders = async (req: Request) => {
     ...order,
     totalAmount: Number(order.totalAmount),
     shippingCost: Number(order.shippingCost),
+    discountAmount: Number(order.discountAmount),
     totalWeight: Number(order.totalWeight),
     orderItems: order.orderItems.map(item => ({ ...item, price: Number(item.price) })),
   }));
@@ -2053,6 +2119,8 @@ const getMyOrderById = async (req: Request) => {
         courierStatus: true,
         courierStatusUpdatedAt: true,
         courierLastError: true,
+        couponCode: true,
+        discountAmount: true,
         createdAt: true,
         updatedAt: true,
         shippingAddress: true,
@@ -2084,12 +2152,292 @@ const getMyOrderById = async (req: Request) => {
     ...order,
     totalAmount: Number(order.totalAmount),
     shippingCost: Number(order.shippingCost),
+    discountAmount: Number(order.discountAmount),
     totalWeight: Number(order.totalWeight),
     orderItems: order.orderItems.map(item => ({ ...item, price: Number(item.price) })),
   };
 };
 
+// ─── Admin order management ──────────────────────────────────────────────
+
+const assertAdmin = async (email: string | undefined) => {
+  if (!email) {
+    throw new AppError('Admin access required.', 403);
+  }
+  const admin = await executeDbOperation(prisma =>
+    prisma.user.findUnique({
+      where: { email, deletedAt: null, status: 'ACTIVE' },
+      select: { id: true, assignedRole: { select: { role: true } } },
+    })
+  );
+  if (!admin?.assignedRole.some(r => ['ADMIN', 'SUPERADMIN'].includes(String(r.role)))) {
+    throw new AppError('Admin access required.', 403);
+  }
+  return admin;
+};
+
+const adminOrderSelect = {
+  id: true,
+  totalAmount: true,
+  shippingCost: true,
+  totalWeight: true,
+  currency: true,
+  status: true,
+  provider: true,
+  paymentMethod: true,
+  providerOrderId: true,
+  preferredCourier: true,
+  courierName: true,
+  courierConsignmentId: true,
+  courierTrackingCode: true,
+  courierStatus: true,
+  courierStatusUpdatedAt: true,
+  courierLastError: true,
+  couponCode: true,
+  discountAmount: true,
+  createdAt: true,
+  updatedAt: true,
+  shippingAddress: true,
+  user: {
+    select: {
+      id: true,
+      email: true,
+      studentProfile: { select: { displayName: true } },
+      instructorProfile: { select: { displayName: true } },
+    },
+  },
+  orderItems: {
+    select: {
+      id: true,
+      quantity: true,
+      format: true,
+      price: true,
+      status: true,
+      courierName: true,
+      trackingNumber: true,
+      shippedAt: true,
+      deliveredAt: true,
+      book: { select: { id: true, title: true, author: true, coverImage: true } },
+      product: { select: { id: true, title: true, imageUrls: true } },
+      course: { select: { id: true, title: true, thumbnailUrl: true } },
+    },
+  },
+} satisfies Prisma.OrderSelect;
+
+type AdminOrderRow = Prisma.OrderGetPayload<{ select: typeof adminOrderSelect }>;
+
+const formatAdminOrder = (order: AdminOrderRow) => {
+  const physical = order.orderItems.some(item => item.format === PurchaseFormat.PHYSICAL);
+  const paidOrCod = order.status !== OrderStatus.PENDING && order.status !== OrderStatus.FAILED;
+  return {
+    ...order,
+    totalAmount: Number(order.totalAmount),
+    shippingCost: Number(order.shippingCost),
+    discountAmount: Number(order.discountAmount),
+    totalWeight: Number(order.totalWeight),
+    user: {
+      id: order.user.id,
+      email: order.user.email,
+      name: order.user.studentProfile?.displayName ?? order.user.instructorProfile?.displayName ?? order.user.email,
+    },
+    orderItems: order.orderItems.map(item => ({ ...item, price: Number(item.price) })),
+    isPhysical: physical,
+    canSendToCourier:
+      physical &&
+      !order.courierTrackingCode &&
+      order.courierStatus !== 'creating' &&
+      (order.status === OrderStatus.PAID || (order.paymentMethod === PaymentMethod.CASH_ON_DELIVERY && paidOrCod)) &&
+      Boolean(order.shippingAddress),
+  };
+};
+
+const dayBoundary = (value: string, end: boolean) =>
+  new Date(`${value}T${end ? '23:59:59.999' : '00:00:00.000'}Z`);
+
+const listAdminOrders = async (req: Request) => {
+  await assertAdmin(req.user?.email);
+  const q = AdminOrdersQuerySchema.parse(req.query);
+  const physicalItem = { some: { format: PurchaseFormat.PHYSICAL } } as const;
+  const and: Prisma.OrderWhereInput[] = [{ orderItems: { some: {} } }];
+  if (q.status !== 'ALL') {and.push({ status: q.status as OrderStatus });}
+  if (q.kind === 'physical') {and.push({ orderItems: physicalItem });}
+  if (q.kind === 'digital') {and.push({ orderItems: { none: { format: PurchaseFormat.PHYSICAL } } });}
+  if (q.courier === 'needs_dispatch') {
+    and.push({
+      orderItems: physicalItem,
+      courierTrackingCode: null,
+      OR: [{ status: OrderStatus.PAID }, { paymentMethod: PaymentMethod.CASH_ON_DELIVERY, status: { notIn: [OrderStatus.PENDING, OrderStatus.FAILED, OrderStatus.CANCELLED, OrderStatus.REFUNDED] } }],
+    });
+  }
+  if (q.courier === 'failed') {and.push({ courierLastError: { not: null }, courierTrackingCode: null });}
+  if (q.courier === 'dispatched') {and.push({ courierTrackingCode: { not: null } });}
+  if (q.from || q.to) {
+    and.push({
+      createdAt: {
+        ...(q.from ? { gte: dayBoundary(q.from, false) } : {}),
+        ...(q.to ? { lte: dayBoundary(q.to, true) } : {}),
+      },
+    });
+  }
+  if (q.search) {
+    and.push({
+      OR: [
+        ...(/^[0-9a-f-]{8,36}$/i.test(q.search) ? [{ id: { startsWith: q.search.toLowerCase() } }] : []),
+        { user: { email: { contains: q.search, mode: 'insensitive' } } },
+        { shippingAddress: { is: { phone: { contains: q.search } } } },
+        { shippingAddress: { is: { fullName: { contains: q.search, mode: 'insensitive' } } } },
+        { courierTrackingCode: q.search },
+      ],
+    });
+  }
+  const where: Prisma.OrderWhereInput = { AND: and };
+
+  const [orders, total, needsDispatch, courierFailed] = await executeDbOperation(prisma =>
+    Promise.all([
+      prisma.order.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: (q.page - 1) * q.limit,
+        take: q.limit,
+        select: adminOrderSelect,
+      }),
+      prisma.order.count({ where }),
+      prisma.order.count({
+        where: {
+          orderItems: physicalItem,
+          courierTrackingCode: null,
+          status: OrderStatus.PAID,
+        },
+      }),
+      prisma.order.count({ where: { courierLastError: { not: null }, courierTrackingCode: null } }),
+    ])
+  );
+
+  return {
+    items: orders.map(formatAdminOrder),
+    summary: { needsDispatch, courierFailed },
+    pagination: { page: q.page, limit: q.limit, total, hasMore: q.page * q.limit < total },
+  };
+};
+
+const getAdminOrder = async (req: Request) => {
+  await assertAdmin(req.user?.email);
+  const order = await executeDbOperation(prisma =>
+    prisma.order.findUnique({
+      where: { id: String(req.params.orderId) },
+      select: {
+        ...adminOrderSelect,
+        paymentTransactions: {
+          orderBy: { createdAt: 'desc' },
+          select: { id: true, provider: true, status: true, amount: true, providerTransactionId: true, createdAt: true },
+        },
+      },
+    })
+  );
+  if (!order) {
+    throw new AppError('Order not found', 404);
+  }
+  return {
+    ...formatAdminOrder(order),
+    paymentTransactions: order.paymentTransactions.map(t => ({ ...t, amount: Number(t.amount) })),
+  };
+};
+
+const adminRefreshOrderTracking = async (req: Request) => {
+  await assertAdmin(req.user?.email);
+  return refreshOrderTracking(String(req.params.orderId), {});
+};
+
+const adminSendToCourier = async (req: Request) => {
+  const admin = await assertAdmin(req.user?.email);
+  const orderId = String(req.params.orderId);
+  const trackingCode = await createCourierConsignmentForOrder(orderId);
+  const order = await executeDbOperation(prisma =>
+    prisma.order.findUnique({ where: { id: orderId }, select: { courierLastError: true } })
+  );
+  await executeDbOperation(prisma =>
+    prisma.auditLog.create({
+      data: {
+        userId: admin.id,
+        action: 'ADMIN_ORDER_SENT_TO_COURIER',
+        entityType: 'ORDER',
+        entityId: orderId,
+        changesAfter: { trackingCode: trackingCode ?? null, error: order?.courierLastError ?? null },
+      },
+    })
+  );
+  return {
+    courierSubmitted: Boolean(trackingCode),
+    trackingCode,
+    error: trackingCode ? null : (order?.courierLastError ?? 'The order is not ready for the courier (unpaid, no physical items, no address, or already sending).'),
+  };
+};
+
+const adminUpdateOrderStatus = async (req: Request) => {
+  const admin = await assertAdmin(req.user?.email);
+  const orderId = String(req.params.orderId);
+  const { status, note } = AdminOrderStatusSchema.parse(req.body ?? {});
+  const updated = await executeDbOperation(prisma =>
+    prisma.$transaction(async tx => {
+      const order = await tx.order.findUnique({
+        where: { id: orderId },
+        select: { id: true, status: true, paymentMethod: true },
+      });
+      if (!order) {
+        throw new AppError('Order not found', 404);
+      }
+      const blocked: OrderStatus[] = [OrderStatus.PENDING, OrderStatus.FAILED, OrderStatus.CANCELLED, OrderStatus.REFUNDED];
+      if (blocked.includes(order.status) && order.paymentMethod !== PaymentMethod.CASH_ON_DELIVERY) {
+        throw new AppError(`An order that is ${order.status.toLowerCase()} cannot be moved to ${status.toLowerCase()}.`, 409);
+      }
+      const now = new Date();
+      const saved = await tx.order.update({
+        where: { id: orderId },
+        data: { status: status as OrderStatus },
+        select: { id: true, status: true },
+      });
+      if (status === 'SHIPPED' || status === 'OUT_FOR_DELIVERY') {
+        await tx.orderItem.updateMany({
+          where: { orderId, format: PurchaseFormat.PHYSICAL, status: { in: [OrderItemStatus.PENDING, OrderItemStatus.COMPLETED] } },
+          data: { status: OrderItemStatus.SHIPPED, shippedAt: now },
+        });
+      }
+      if (status === 'DELIVERED') {
+        await tx.orderItem.updateMany({
+          where: { orderId, format: PurchaseFormat.PHYSICAL, status: { not: OrderItemStatus.REFUNDED } },
+          data: { status: OrderItemStatus.DELIVERED, deliveredAt: now },
+        });
+      }
+      await tx.auditLog.create({
+        data: {
+          userId: admin.id,
+          action: 'ADMIN_ORDER_STATUS_CHANGED',
+          entityType: 'ORDER',
+          entityId: orderId,
+          changesBefore: { status: order.status },
+          changesAfter: { status, note: note ?? null },
+        },
+      });
+      return { previous: order.status, saved };
+    })
+  );
+  if (updated.previous !== updated.saved.status) {
+    await notifyOrder(
+      orderId,
+      'ORDER_UPDATE',
+      'Order status updated',
+      `Order #${orderId.slice(0, 8)} is now ${updated.saved.status.toLowerCase().replaceAll('_', ' ')}.`
+    );
+  }
+  return updated.saved;
+};
+
 export const orderService = {
+  listAdminOrders,
+  getAdminOrder,
+  adminRefreshOrderTracking,
+  adminSendToCourier,
+  adminUpdateOrderStatus,
   getCheckoutQuote,
   createPayment,
   validateIPN,

@@ -240,6 +240,18 @@ enum BookStatus {
   DRAFT
 }
 
+enum CouponDiscountType {
+  PERCENT
+  FIXED
+}
+
+enum CouponScope {
+  ALL
+  COURSES
+  BOOKS
+  PRODUCTS
+}
+
 enum PurchaseFormat {
   PHYSICAL
   DIGITAL
@@ -315,6 +327,10 @@ model User {
   books                    Book[]
   products                 Product[]
   LessonDiscussion         LessonDiscussion[]
+  lessonNotes              LessonNote[]
+  adminAccess              AdminAccess?
+  pointsEntries            PointsEntry[]
+  achievements             UserAchievement[]
   LessonComment            LessonComment[]
   QuizResult               QuizResult[]
   assignmentSubmissions    AssignmentSubmission[]
@@ -461,9 +477,11 @@ model StudentProfile {
   user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId         String    @unique
   displayName    String
-  encryptedPhone String
-  phoneLastFour  String    @db.Char(4)
-  gender         Gender
+  // Optional: one-tap Google sign-up creates the profile without these.
+  // Phone is collected later where it is needed (checkout, profile settings).
+  encryptedPhone String?
+  phoneLastFour  String?   @db.Char(4)
+  gender         Gender?
   bio            String?
   createdAt      DateTime  @default(now())
   deletedAt      DateTime?
@@ -475,6 +493,7 @@ model StudentProfile {
 }
 
 model InstructorProfile {
+  badge  InstructorBadge?
   id     String @id @default(uuid())
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId String @unique
@@ -637,6 +656,7 @@ model VideoHostingSettings {
 }
 
 model Course {
+  bundleItems BundleItem[]
   defaultHosting VideoHostingType @default(PREMIUM)
   youtubePlaylistId String?
   playlistSyncError String?
@@ -767,6 +787,7 @@ model Lesson {
   adminNote     String?
 
   progressRecords LessonProgress[]
+  learnerNotes    LessonNote[]
   discussions     LessonDiscussion[]
   quiz            Quiz?
   assignment      Json?
@@ -798,6 +819,8 @@ model LessonDiscussion {
   createdById String
 
   title     String?
+  /// Set when an instructor of the course has replied.
+  answeredAt DateTime?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
@@ -929,6 +952,7 @@ model Review {
 }
 
 model Book {
+  bundleItems BundleItem[]
   commissionRate Decimal? @db.Decimal(5, 2)
   commissionSource String?
   commissionApprovedAt DateTime?
@@ -1041,6 +1065,7 @@ model ViewLog {
   createdAt  DateTime       @default(now())
 
   @@index([entityId, entityType])
+  @@index([entityType, viewedAt])
   @@map("view_logs")
 }
 
@@ -1080,6 +1105,9 @@ model Order {
   status                    OrderStatus          @default(PENDING)
   provider                  PaymentProviders?
   providerOrderId           String?
+  /// Courier the buyer chose at checkout; dispatch falls back to another
+  /// available courier if this one is paused when the parcel is sent.
+  preferredCourier          Courier?
   courierName               Courier?
   courierConsignmentId      String?              @unique
   courierTrackingCode       String?              @unique
@@ -1087,6 +1115,11 @@ model Order {
   courierStatusUpdatedAt    DateTime?
   courierLastError          String?
   stockReservationExpiresAt DateTime?
+  couponId                  String?
+  coupon                    Coupon?              @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  couponCode                String?
+  discountAmount            Decimal              @default(0) @db.Decimal(15, 2)
+  couponRedemption          CouponRedemption?
   paymentTransactions       PaymentTransaction[]
   orderItems                OrderItem[]
 
@@ -1120,6 +1153,12 @@ model OrderItem {
   format PurchaseFormat @default(DIGITAL)
 
   price          Decimal         @db.Decimal(15, 2)
+  /// Coupon discount on this line (price is the line total before it).
+  discountAmount Decimal         @default(0) @db.Decimal(15, 2)
+  /// Set when the line was bought as part of an instructor bundle; price is
+  /// then this line's share of the bundle price.
+  bundleId       String?
+  bundle         Bundle?         @relation(fields: [bundleId], references: [id], onDelete: SetNull)
   quantity       Int             @default(1)
   currency       String?         @default("BDT")
   status         OrderItemStatus @default(PENDING)
@@ -1132,6 +1171,7 @@ model OrderItem {
   @@index([orderId])
   @@index([courseId])
   @@index([productId])
+  @@index([bundleId])
   @@map("order_items")
 }
 
@@ -1331,7 +1371,12 @@ model Certificate {
   enrollment      Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
   enrollmentId    String     @unique
   certificateUrl  String
+  /// Public verification code shown on the certificate (/certificates/<code>).
   certificateHash String     @unique
+  /// Names as they were when the certificate was issued.
+  studentName     String?
+  courseTitle     String?
+  instructorName  String?
 
   issuedAt  DateTime  @default(now())
   expiresAt DateTime?
@@ -1590,17 +1635,41 @@ model PlatformSettings {
   contactEmail String?
   supportPhone String?
 
-  // === EMAIL SETTINGS (for verification/reset emails) ===
-  smtpHost     String?
-  smtpPort     Int?
-  smtpUser     String?
-  smtpPassword String?
+  // === SEO (default site metadata) ===
+  seoTitle       String?
+  seoDescription String?
+  ogImage        String?
+
+  // === WHATSAPP QUICK CONTACT (wa.me link, no WhatsApp API) ===
+  whatsappNumber  String?
+  whatsappMessage String?
 
   // === BASIC SETTINGS ===
-  maintenanceMode  Boolean @default(false)
-  registrationOpen Boolean @default(true)
+  maintenanceMode    Boolean @default(false)
+  maintenanceMessage String?
+  registrationOpen   Boolean @default(true)
 
   @@map("platform_settings")
+}
+
+/// Site-wide look & feel, edited from the admin panel (singleton row, id = "default").
+/// Font fields hold keys from the server allowlist (src/modules/appearance/appearance.constants.ts),
+/// never raw CSS. Colors are validated #RRGGBB hex strings.
+model SiteAppearance {
+  id           String   @id @default("default")
+  bodyFont     String   @default("inter")
+  headingFont  String   @default("playfair-display")
+  baseFontSize Int      @default(16)
+  primaryColor String   @default("#da7c36")
+  primaryLight String   @default("#fc9759")
+  primaryDark  String   @default("#d15100")
+  navyColor    String   @default("#0d1f3c")
+  navyDeep     String   @default("#070f1e")
+  updatedById  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("site_appearance")
 }
 
 enum ProductStatus {
@@ -1739,4 +1808,270 @@ model PayoutItem {
   @@unique([payoutId, earningId])
   @@index([earningId])
   @@map("payout_items")
+}
+
+/// Discount codes applied at checkout. Admin coupons are paid for by the
+/// platform; instructor coupons by that instructor.
+model Coupon {
+  id             String             @id @default(uuid())
+  /// Stored upper-case; codes are matched case-insensitively.
+  code           String             @unique @db.VarChar(40)
+  description    String?
+  discountType   CouponDiscountType
+  /// Percent (1-100) or a fixed BDT amount.
+  discountValue  Decimal            @db.Decimal(15, 2)
+  /// Upper limit for percent coupons, in BDT.
+  maxDiscount    Decimal?           @db.Decimal(15, 2)
+  /// Eligible items must add up to at least this amount, in BDT.
+  minOrderAmount Decimal?           @db.Decimal(15, 2)
+  scope          CouponScope        @default(ALL)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  /// Total uses across all buyers; null means unlimited.
+  usageLimit     Int?
+  perUserLimit   Int                @default(1)
+  isActive       Boolean            @default(true)
+  /// InstructorProfile id of the instructor who owns and pays for this
+  /// coupon; it applies only to their items. Null = platform coupon.
+  instructorId   String?
+  /// Set on a reward coupon bought with points: only this user can use it,
+  /// and it is hidden from the admin and instructor coupon lists.
+  ownerUserId    String?
+  createdById    String?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  deletedAt      DateTime?
+
+  orders      Order[]
+  redemptions CouponRedemption[]
+
+  @@index([isActive, deletedAt])
+  @@index([instructorId])
+  @@index([ownerUserId])
+  @@map("coupons")
+}
+
+/// One row per order that used a coupon. Orders that fail or are cancelled
+/// do not count towards usage limits.
+model CouponRedemption {
+  id             String   @id @default(uuid())
+  couponId       String
+  coupon         Coupon   @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  userId         String
+  orderId        String   @unique
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  discountAmount Decimal  @db.Decimal(15, 2)
+  createdAt      DateTime @default(now())
+
+  @@index([couponId])
+  @@index([couponId, userId])
+  @@map("coupon_redemptions")
+}
+
+/// An instructor's offer of several of their own courses and e-books for one
+/// price. At checkout the bundle price is split across its lines in proportion
+/// to their normal prices, so earnings and commission follow the bundle price.
+model Bundle {
+  id           String    @id @default(uuid())
+  /// InstructorProfile id of the instructor who owns the bundle.
+  instructorId String
+  title        String    @db.VarChar(120)
+  slug         String    @unique @db.VarChar(140)
+  description  String?
+  thumbnailUrl String?
+  price        Decimal   @db.Decimal(15, 2)
+  isActive     Boolean   @default(true)
+  /// Set when an admin turns the bundle off; the instructor cannot re-enable it.
+  disabledByAdminAt DateTime?
+  disabledReason    String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  items      BundleItem[]
+  orderItems OrderItem[]
+
+  @@index([instructorId, deletedAt])
+  @@index([isActive, deletedAt])
+  @@map("bundles")
+}
+
+/// A course or an e-book in a bundle (exactly one of courseId and bookId).
+model BundleItem {
+  id       String  @id @default(uuid())
+  bundleId String
+  bundle   Bundle  @relation(fields: [bundleId], references: [id], onDelete: Cascade)
+  courseId String?
+  course   Course? @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  bookId   String?
+  book     Book?   @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  position Int     @default(0)
+
+  @@unique([bundleId, courseId])
+  @@unique([bundleId, bookId])
+  @@index([courseId])
+  @@index([bookId])
+  @@map("bundle_items")
+}
+
+/// Admin switches per courier. A courier gets parcels only when it is
+/// integrated in code, has credentials, is enabled and is not paused.
+model CourierSetting {
+  courier     Courier  @id
+  isEnabled   Boolean  @default(false)
+  isPaused    Boolean  @default(false)
+  pauseReason String?
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("courier_settings")
+}
+
+/// A learner's private note on a lesson, optionally pinned to a video time.
+model LessonNote {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId        String
+  lesson          Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  courseId        String
+  content         String   @db.VarChar(5000)
+  positionSeconds Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([userId, lessonId])
+  @@index([userId, courseId])
+  @@map("lesson_notes")
+}
+
+enum BroadcastAudience {
+  ALL
+  STUDENTS
+  INSTRUCTORS
+}
+
+/// An in-app announcement an admin sent to many users at once. Each
+/// recipient gets a Notification row with entityType BROADCAST.
+model Broadcast {
+  id             String            @id @default(uuid())
+  title          String            @db.VarChar(150)
+  message        String            @db.VarChar(2000)
+  actionUrl      String?
+  audience       BroadcastAudience
+  recipientCount Int               @default(0)
+  sentById       String
+  createdAt      DateTime          @default(now())
+
+  @@index([createdAt])
+  @@map("broadcasts")
+}
+
+/// Editable site pages such as Terms, Privacy and Refund policy.
+model ContentPage {
+  id              String   @id @default(uuid())
+  slug            String   @unique @db.VarChar(80)
+  title           String   @db.VarChar(150)
+  /// Plain text; a line starting with "# " or "## " is a heading.
+  body            String
+  metaDescription String?  @db.VarChar(300)
+  isPublished     Boolean  @default(false)
+  updatedById     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("content_pages")
+}
+
+/// Limits what an admin can open. No row means full access, which is how
+/// every admin worked before; a row restricts the admin to its permissions.
+model AdminAccess {
+  userId      String   @id
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permissions String[]
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("admin_access")
+}
+
+/// Every point a learner earns or loses, so totals can always be explained.
+/// The unique key makes each award happen once per source.
+model PointsEntry {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  points    Int
+  /// LESSON_COMPLETED, COURSE_COMPLETED, QUIZ_PASSED, REVIEW_POSTED, ACHIEVEMENT or ADJUSTMENT.
+  reason    String   @db.VarChar(40)
+  sourceId  String   @db.VarChar(80)
+  note      String?  @db.VarChar(300)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, reason, sourceId])
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("points_entries")
+}
+
+model UserAchievement {
+  id       String   @id @default(uuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code     String   @db.VarChar(40)
+  earnedAt DateTime @default(now())
+
+  @@unique([userId, code])
+  @@index([code])
+  @@map("user_achievements")
+}
+
+/// Points per action and instructor tier thresholds; one row, edited by admins.
+model GamificationSettings {
+  id                   String   @id @default("default")
+  isEnabled            Boolean  @default(true)
+  lessonPoints         Int      @default(10)
+  coursePoints         Int      @default(100)
+  quizPoints           Int      @default(20)
+  reviewPoints         Int      @default(5)
+  /// Students can trade points for a one-time, platform-funded coupon.
+  redeemEnabled        Boolean  @default(true)
+  /// How many points make 1 BDT of discount.
+  pointsPerTaka        Int      @default(10)
+  minRedeemPoints      Int      @default(500)
+  redeemValidDays      Int      @default(30)
+  goldMinRating        Decimal  @default(4.5) @db.Decimal(2, 1)
+  goldMinStudents      Int      @default(100)
+  goldMinRevenue       Decimal  @default(50000) @db.Decimal(15, 2)
+  goldMinCompletion    Int      @default(50)
+  platinumMinRating    Decimal  @default(4.8) @db.Decimal(2, 1)
+  platinumMinStudents  Int      @default(500)
+  platinumMinRevenue   Decimal  @default(200000) @db.Decimal(15, 2)
+  platinumMinCompletion Int     @default(70)
+  updatedById          String?
+  updatedAt            DateTime @updatedAt
+
+  @@map("gamification_settings")
+}
+
+enum InstructorTier {
+  NONE
+  GOLD
+  PLATINUM
+  PREMIUM
+}
+
+/// Current instructor tier. computedTier comes from the rules; an admin
+/// override (manualTier) wins when set. PREMIUM is manual only.
+model InstructorBadge {
+  instructorId String          @id
+  instructor   InstructorProfile @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+  computedTier InstructorTier  @default(NONE)
+  manualTier   InstructorTier?
+  metrics      Json?
+  computedAt   DateTime        @default(now())
+  updatedById  String?
+  updatedAt    DateTime        @updatedAt
+
+  @@map("instructor_badges")
 }

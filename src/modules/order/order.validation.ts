@@ -74,6 +74,25 @@ export const CreateOrderWithEPS = z.object({
     checkoutRequestId: z.string().uuid().optional(),
     expectedTotal: z.number().finite().nonnegative().multipleOf(0.01).optional(),
     paymentMethod: z.enum(['CASH_ON_DELIVERY', 'ONLINE_PAYMENT']),
+    // Optional discount code (Admin → Coupons). Validated and priced on the server.
+    couponCode: z
+      .string()
+      .trim()
+      .max(40)
+      .transform(value => value.toUpperCase())
+      .optional()
+      .transform(value => (value ? value : undefined)),
+    // Instructor bundles in this checkout; every item of each must be in orderSummary.
+    bundleIds: z.array(z.string().uuid()).max(10).optional(),
+    // Courier for physical items; must be one an admin has on and not paused.
+    courier: z.enum(['STEADFAST', 'PATHAO', 'REDX']).optional(),
+    // Mobile number for the payment gateway when the order has no shipping
+    // details and the buyer's profile has no phone yet (e.g. one-tap Google users).
+    contactPhone: z
+      .string()
+      .trim()
+      .regex(/^(?:\+?88)?01[3-9]\d{8}$/, 'Enter a valid Bangladeshi mobile number')
+      .optional(),
     shippingDetails: z
       .object({
         fullName: z.string().trim().min(1),

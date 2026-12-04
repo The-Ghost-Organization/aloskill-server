@@ -2,13 +2,29 @@ import express from 'express';
 import { requireAdmin } from '../../middleware/auth.js';
 import { generalLimiter } from '../../middleware/security.js';
 import { adminController } from './admin.controller.js';
+import { adminReviewsController } from './admin.reviews.js';
+import { adminSecurityController } from './admin.security.js';
+import { adminTeamController } from './admin.team.js';
 
 const router = express.Router({ caseSensitive: true });
 router.use(generalLimiter, requireAdmin);
+router.get('/nav-counts', adminController.navCounts);
 router.get('/dashboard', adminController.adminDashboard);
+router.get('/me/access', adminTeamController.myAccess);
+router.get('/team', adminTeamController.list);
+router.patch('/team/:userId', adminTeamController.update);
 router.get('/courses', adminController.adminCourses);
 router.patch('/courses/:courseId/action', adminController.adminCourseAction);
 router.get('/all-approvals', adminController.allApprovals);
 router.get('/approvals/:type/:id', adminController.approvalDetail);
 router.patch('/approvals/:type/:id', adminController.decideApproval);
+// Security
+router.get('/security/summary', adminSecurityController.summary);
+router.get('/audit-logs', adminSecurityController.listAuditLogs);
+router.get('/sessions', adminSecurityController.listSessions);
+router.post('/sessions/:sessionId/revoke', adminSecurityController.revokeSession);
+router.post('/users/:userId/revoke-sessions', adminSecurityController.revokeUserSessions);
+// Reviews moderation
+router.get('/reviews', adminReviewsController.list);
+router.patch('/reviews/:reviewId', adminReviewsController.moderate);
 export const AdminRoutes = router;

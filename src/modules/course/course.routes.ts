@@ -12,6 +12,16 @@ import { courseController } from './course.controller.js';
 import { downloadCourseAttachment } from './course.attachments.js';
 import catchAsync from '../../utils/asyncHandler.js';
 import {
+  signupImageUpload,
+  signupUploadLimiter,
+  uploadSignupImage,
+} from './course.signupUpload.js';
+import {
+  recordSecurityEvent,
+  SecurityEventSchema,
+  securityEventLimiter,
+} from './course.security.js';
+import {
   CreateCourseReviewSchema,
   CreateCourseSchema,
   GetAndDeleteFileSchema,
@@ -84,7 +94,11 @@ router.get(
   courseController.getSingleCourseForPaidView
 );
 
-router.get('/private/attachments/:courseId/:lessonId', requireStudent, catchAsync(downloadCourseAttachment));
+router.get(
+  '/private/attachments/:courseId/:lessonId',
+  requireStudent,
+  catchAsync(downloadCourseAttachment)
+);
 
 router.get(
   '/getAndEditCourse/:courseId',
@@ -124,12 +138,22 @@ router.post(
   courseController.createFileToBunny
 );
 
+// Authenticated uploads for instructors and admins (books, products, settings).
 router.post(
   '/instructor-file-upload',
+  requireInstructor,
   (req, res, next) => {
     upload.single('file')(req, res, next);
   },
   courseController.createFileToBunny
+);
+
+// Public, image-only upload for the instructor sign-up form (no account yet).
+router.post(
+  '/signup-file-upload',
+  signupUploadLimiter,
+  signupImageUpload,
+  catchAsync(uploadSignupImage)
 );
 
 router.get(
@@ -158,6 +182,14 @@ router.delete(
   requireStudent,
   validate(GetAndDeleteFileSchema),
   courseController.deleteFile
+);
+
+router.post(
+  '/security-event',
+  securityEventLimiter,
+  requireAuth,
+  validate(SecurityEventSchema),
+  catchAsync(recordSecurityEvent)
 );
 
 router.patch('/update-lesson/:userId', requireStudent, courseController.updateLessonProgress);

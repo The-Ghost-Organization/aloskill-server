@@ -336,6 +336,24 @@ export const BookStatus = {
 export type BookStatus = (typeof BookStatus)[keyof typeof BookStatus]
 
 
+export const CouponDiscountType = {
+  PERCENT: 'PERCENT',
+  FIXED: 'FIXED'
+} as const
+
+export type CouponDiscountType = (typeof CouponDiscountType)[keyof typeof CouponDiscountType]
+
+
+export const CouponScope = {
+  ALL: 'ALL',
+  COURSES: 'COURSES',
+  BOOKS: 'BOOKS',
+  PRODUCTS: 'PRODUCTS'
+} as const
+
+export type CouponScope = (typeof CouponScope)[keyof typeof CouponScope]
+
+
 export const PurchaseFormat = {
   PHYSICAL: 'PHYSICAL',
   DIGITAL: 'DIGITAL'
@@ -429,3 +447,22 @@ export const PayoutWorkflowStatus = {
 } as const
 
 export type PayoutWorkflowStatus = (typeof PayoutWorkflowStatus)[keyof typeof PayoutWorkflowStatus]
+
+
+export const BroadcastAudience = {
+  ALL: 'ALL',
+  STUDENTS: 'STUDENTS',
+  INSTRUCTORS: 'INSTRUCTORS'
+} as const
+
+export type BroadcastAudience = (typeof BroadcastAudience)[keyof typeof BroadcastAudience]
+
+
+export const InstructorTier = {
+  NONE: 'NONE',
+  GOLD: 'GOLD',
+  PLATINUM: 'PLATINUM',
+  PREMIUM: 'PREMIUM'
+} as const
+
+export type InstructorTier = (typeof InstructorTier)[keyof typeof InstructorTier]
