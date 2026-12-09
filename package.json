@@ -32,6 +32,7 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
+    "db:cleanup-test-data": "node scripts/cleanup-test-data.mjs",
     "db": "run-p db:generate db:push",
     "security:audit": "npm audit",
     "security:fix": "npm audit fix",
