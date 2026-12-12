@@ -4,12 +4,7 @@
 import crypto from 'crypto';
 import { type Request } from 'express';
 import { DatabaseQueryError, executeDbOperation } from '../../config/database.js';
-import {
-  ApplicationStatus,
-  type Prisma,
-  UserRole,
-  UserStatus,
-} from '../../generated/client.js';
+import { ApplicationStatus, type Prisma, UserRole, UserStatus } from '../../generated/client.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { hash } from '../../utils/hashing.js';
 import { encryptPhoneNumber } from '../../utils/phoneNumber.js';
@@ -27,6 +22,7 @@ import {
   slugProblem,
   SLUG_PROBLEM_MESSAGES,
   specialtyAnswers,
+  toSummary,
   UpdateCreatorProfileSchema,
 } from './creator.logic.js';
 
@@ -63,7 +59,12 @@ const slugTaken = async (tx: Tx, slug: string, exceptProfileId?: string) =>
     })
   );
 
-const freeSlugFor = async (tx: Tx, displayName: string, seedId: string, exceptProfileId?: string) => {
+const freeSlugFor = async (
+  tx: Tx,
+  displayName: string,
+  seedId: string,
+  exceptProfileId?: string
+) => {
   for (const candidate of slugCandidates(baseSlugFor(displayName, seedId))) {
     if (!(await slugTaken(tx, candidate, exceptProfileId))) {
       return candidate;
@@ -89,9 +90,7 @@ const resolveSlug = async (
 };
 
 const slugAvailable = async (req: Request) => {
-  const slug = queryText(req.query.slug)
-    .trim()
-    .toLowerCase();
+  const slug = queryText(req.query.slug).trim().toLowerCase();
   const problem = slugProblem(slug);
   if (problem) {
     return { slug, available: false, reason: SLUG_PROBLEM_MESSAGES[problem] };
@@ -364,6 +363,9 @@ const COURSE_CARD = {
   ratingCount: true,
   enrollmentCount: true,
   level: true,
+  language: true,
+  moduleCount: true,
+  description: true,
   category: { select: { name: true } },
 } satisfies Prisma.CourseSelect;
 
@@ -380,6 +382,8 @@ const BOOK_CARD = {
   stock: true,
   ratings: true,
   publisher: true,
+  pages: true,
+  description: true,
   ownerId: true,
   category: { select: { name: true } },
   authorProfile: { select: { instructorProfileId: true, slug: true } },
@@ -415,8 +419,12 @@ const REVIEW_CARD = {
 const toNumber = (value: Prisma.Decimal | number | null | undefined) =>
   value === null || value === undefined ? null : Number(value);
 
-const courseCard = (course: Prisma.CourseGetPayload<{ select: typeof COURSE_CARD }>) => ({
+const courseCard = ({
+  description,
+  ...course
+}: Prisma.CourseGetPayload<{ select: typeof COURSE_CARD }>) => ({
   ...course,
+  summary: toSummary(description),
   originalPrice: toNumber(course.originalPrice),
   discountPrice: toNumber(course.discountPrice),
   ratingAverage: toNumber(course.ratingAverage),
@@ -439,6 +447,8 @@ const bookCard = (
   stock: book.stock,
   rating: toNumber(book.ratings),
   publisher: book.publisher,
+  pages: book.pages,
+  summary: toSummary(book.description),
   category: book.category?.name ?? null,
   // The creator wrote it, or sells another author's book.
   role:
@@ -469,7 +479,12 @@ const reviewCard = (review: Prisma.ReviewGetPayload<{ select: typeof REVIEW_CARD
     'Aloskill learner',
   reviewerAvatarUrl: review.user.avatarUrl,
   item: review.course
-    ? { type: 'COURSE' as const, id: review.course.id, title: review.course.title, slug: review.course.slug }
+    ? {
+        type: 'COURSE' as const,
+        id: review.course.id,
+        title: review.course.title,
+        slug: review.course.slug,
+      }
     : review.book
       ? { type: 'BOOK' as const, id: review.book.id, title: review.book.title, slug: null }
       : null,
@@ -517,44 +532,36 @@ const getPublicProfile = async (req: Request) => {
       throw new AppError('Creator not found.', 404);
     }
 
-    const [
-      courseCount,
-      bookCount,
-      productCount,
-      reviewStats,
-      students,
-      courses,
-      books,
-      products,
-    ] = await Promise.all([
-      tx.course.count({ where: courseWhere(profile.id) }),
-      tx.book.count({ where: bookWhere(profile.id, profile.userId) }),
-      tx.product.count({ where: productWhere(profile.userId) }),
-      tx.review.aggregate({
-        where: reviewWhere(profile.id, profile.userId),
-        _avg: { rating: true },
-        _count: { _all: true },
-      }),
-      tx.course.aggregate({ where: courseWhere(profile.id), _sum: { enrollmentCount: true } }),
-      tx.course.findMany({
-        where: courseWhere(profile.id),
-        select: COURSE_CARD,
-        orderBy: [{ enrollmentCount: 'desc' }, { createdAt: 'desc' }],
-        take: 3,
-      }),
-      tx.book.findMany({
-        where: bookWhere(profile.id, profile.userId),
-        select: BOOK_CARD,
-        orderBy: { createdAt: 'desc' },
-        take: 3,
-      }),
-      tx.product.findMany({
-        where: productWhere(profile.userId),
-        select: PRODUCT_CARD,
-        orderBy: { createdAt: 'desc' },
-        take: 3,
-      }),
-    ]);
+    const [courseCount, bookCount, productCount, reviewStats, students, courses, books, products] =
+      await Promise.all([
+        tx.course.count({ where: courseWhere(profile.id) }),
+        tx.book.count({ where: bookWhere(profile.id, profile.userId) }),
+        tx.product.count({ where: productWhere(profile.userId) }),
+        tx.review.aggregate({
+          where: reviewWhere(profile.id, profile.userId),
+          _avg: { rating: true },
+          _count: { _all: true },
+        }),
+        tx.course.aggregate({ where: courseWhere(profile.id), _sum: { enrollmentCount: true } }),
+        tx.course.findMany({
+          where: courseWhere(profile.id),
+          select: COURSE_CARD,
+          orderBy: [{ enrollmentCount: 'desc' }, { createdAt: 'desc' }],
+          take: 3,
+        }),
+        tx.book.findMany({
+          where: bookWhere(profile.id, profile.userId),
+          select: BOOK_CARD,
+          orderBy: { createdAt: 'desc' },
+          take: 3,
+        }),
+        tx.product.findMany({
+          where: productWhere(profile.userId),
+          select: PRODUCT_CARD,
+          orderBy: { createdAt: 'desc' },
+          take: 3,
+        }),
+      ]);
 
     // Legacy profiles approved before specialties existed count as instructors.
     const specialties: CreatorSpecialtyName[] = profile.specialties.length
@@ -612,7 +619,10 @@ const COURSE_SORTS: Record<string, Prisma.CourseOrderByWithRelationInput[]> = {
 const getPublicTab = async (req: Request) => {
   const slug = String(req.params.slug ?? '').toLowerCase();
   const tab = req.params.tab as PublicTab;
-  const page = Math.max(1, Math.min(500, Number.parseInt(queryText(req.query.page) || '1', 10) || 1));
+  const page = Math.max(
+    1,
+    Math.min(500, Number.parseInt(queryText(req.query.page) || '1', 10) || 1)
+  );
   const skip = (page - 1) * PUBLIC_PAGE_SIZE;
   const take = PUBLIC_PAGE_SIZE;
 
@@ -672,7 +682,13 @@ const getPublicTab = async (req: Request) => {
           ? { ...base, OR: undefined, book: bookWhere(profile.id, profile.userId) }
           : base;
     const [items, total] = await Promise.all([
-      tx.review.findMany({ where, select: REVIEW_CARD, orderBy: { createdAt: 'desc' }, skip, take }),
+      tx.review.findMany({
+        where,
+        select: REVIEW_CARD,
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take,
+      }),
       tx.review.count({ where }),
     ]);
     return wrap(items.map(reviewCard), total);
@@ -798,7 +814,9 @@ const ownSettings = (profile: Awaited<ReturnType<typeof requireOwnProfile>>) => 
 });
 
 const getMyCreatorProfile = async (req: Request) =>
-  transaction('My creator profile', async tx => ownSettings(await requireOwnProfile(tx, req.user?.email)));
+  transaction('My creator profile', async tx =>
+    ownSettings(await requireOwnProfile(tx, req.user?.email))
+  );
 
 const updateMyCreatorProfile = async (req: Request) => {
   const body = UpdateCreatorProfileSchema.shape.body.parse(req.body);
@@ -933,7 +951,10 @@ const reviewSpecialty = async (req: Request) => {
     const anyApproved = after.some(item => item.status === ApplicationStatus.APPROVED);
     const anyPending = after.some(item => item.status === ApplicationStatus.PENDING);
 
-    if (profile.status === ApplicationStatus.PENDING || profile.status === ApplicationStatus.REJECTED) {
+    if (
+      profile.status === ApplicationStatus.PENDING ||
+      profile.status === ApplicationStatus.REJECTED
+    ) {
       // The first approved specialty opens the creator account, as whole-profile approval does.
       if (anyApproved) {
         await tx.instructorProfile.update({

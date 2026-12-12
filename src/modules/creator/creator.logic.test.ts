@@ -9,6 +9,7 @@ import {
   slugify,
   slugProblem,
   specialtyAnswers,
+  toSummary,
 } from './creator.logic.js';
 
 const body = CreatorApplicationSchema.shape.body;
@@ -73,14 +74,28 @@ void test('an author applies without any course fields', () => {
   const parsed = body.parse({ ...base, specialties: ['AUTHOR'], author });
   assert.deepEqual(parsed.specialties, ['AUTHOR']);
   assert.equal(instructorColumns(parsed).courseLevel, null);
-  assert.deepEqual(specialtyAnswers(parsed, 'AUTHOR'), { ...author, publishedWorks: [{ title: 'Rain', year: 2020 }] });
+  assert.deepEqual(specialtyAnswers(parsed, 'AUTHOR'), {
+    ...author,
+    publishedWorks: [{ title: 'Rain', year: 2020 }],
+  });
 });
 
 void test('each picked specialty needs its own answers', () => {
-  assert.throws(() => body.parse({ ...base, specialties: ['AUTHOR'] }), /Tell us about your writing/);
-  assert.throws(() => body.parse({ ...base, specialties: ['INSTRUCTOR'] }), /Required for instructors/);
   assert.throws(
-    () => body.parse({ ...base, specialties: ['MAKER'], maker: { whatYouMake: 'short', category: 'Kits', samplePhotos: [], source: 'OWN' } }),
+    () => body.parse({ ...base, specialties: ['AUTHOR'] }),
+    /Tell us about your writing/
+  );
+  assert.throws(
+    () => body.parse({ ...base, specialties: ['INSTRUCTOR'] }),
+    /Required for instructors/
+  );
+  assert.throws(
+    () =>
+      body.parse({
+        ...base,
+        specialties: ['MAKER'],
+        maker: { whatYouMake: 'short', category: 'Kits', samplePhotos: [], source: 'OWN' },
+      }),
     /10\+ characters|sample photo/
   );
 });
@@ -105,11 +120,33 @@ void test('course answers are dropped when the applicant does not teach', () => 
 });
 
 void test('Bangla names are accepted and duplicate specialties collapse', () => {
-  const parsed = body.parse({ ...base, displayName: 'নুসরাত জাহান', specialties: ['AUTHOR', 'AUTHOR'], author });
+  const parsed = body.parse({
+    ...base,
+    displayName: 'নুসরাত জাহান',
+    specialties: ['AUTHOR', 'AUTHOR'],
+    author,
+  });
   assert.deepEqual(parsed.specialties, ['AUTHOR']);
-  assert.throws(() => body.parse({ ...base, displayName: '<script>', specialties: ['AUTHOR'], author }));
+  assert.throws(() =>
+    body.parse({ ...base, displayName: '<script>', specialties: ['AUTHOR'], author })
+  );
 });
 
 void test('a bad requested slug is rejected with a clear message', () => {
-  assert.throws(() => body.parse({ ...base, specialties: ['AUTHOR'], author, slug: 'Admin' }), /reserved/);
+  assert.throws(
+    () => body.parse({ ...base, specialties: ['AUTHOR'], author, slug: 'Admin' }),
+    /reserved/
+  );
+});
+
+void test('toSummary strips HTML, decodes entities and cuts on a word', () => {
+  assert.equal(toSummary(null), null);
+  assert.equal(toSummary('<p>  </p>'), null);
+  assert.equal(
+    toSummary('<p>Start &amp; grow<br/>your <b>business</b></p>'),
+    'Start & grow your business'
+  );
+  assert.equal(toSummary('<script>alert(1)</script>Hi'), 'Hi');
+  const long = toSummary('word '.repeat(60), 20);
+  assert.ok(long && long.length <= 21 && long.endsWith('…') && !long.includes('wor…'));
 });
