@@ -7,6 +7,8 @@ import type { Prisma } from '../../generated/client.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { COURIER_ORDER, type CourierCode, type CourierState, isAvailable, pickCourier } from '../../services/couriers/courier.logic.js';
 import { COURIERS } from '../../services/couriers/courierRegistry.js';
+import { PLATFORM_SETTINGS_ID } from '../settings/settings.service.js';
+import { AutoSendSchema } from './order.admin.validation.js';
 
 /** Current switches for every courier, merged with what the code supports. */
 export async function courierStates(tx: Prisma.TransactionClient) {
@@ -69,7 +71,15 @@ const adminList = (req: Request) =>
     await requireAdminId(prisma, req.user?.email);
     const states = await courierStates(prisma);
     const waiting = await prisma.order.count({ where: { courierStatus: 'awaiting_courier' } });
-    return { couriers: states.map(s => ({ ...s, available: isAvailable(s) })), ordersWaitingForCourier: waiting };
+    const settings = await prisma.platformSettings.findUnique({
+      where: { id: PLATFORM_SETTINGS_ID },
+      select: { autoSendToCourier: true },
+    });
+    return {
+      couriers: states.map(s => ({ ...s, available: isAvailable(s) })),
+      ordersWaitingForCourier: waiting,
+      autoSendToCourier: settings?.autoSendToCourier ?? false,
+    };
   }, 'Admin list couriers');
 
 const UpdateSchema = z
@@ -126,4 +136,36 @@ const adminUpdate = (req: Request) => {
   );
 };
 
-export const courierSettingsService = { listAvailable, adminList, adminUpdate };
+/** Turns automatic courier booking for new physical orders on or off. */
+const adminSetAutoSend = (req: Request) => {
+  const { autoSendToCourier } = AutoSendSchema.parse(req.body ?? {});
+  return executeDbOperation(
+    prisma =>
+      prisma.$transaction(async tx => {
+        const adminId = await requireAdminId(tx, req.user?.email);
+        const before = await tx.platformSettings.findUnique({
+          where: { id: PLATFORM_SETTINGS_ID },
+          select: { autoSendToCourier: true },
+        });
+        await tx.platformSettings.upsert({
+          where: { id: PLATFORM_SETTINGS_ID },
+          create: { id: PLATFORM_SETTINGS_ID, autoSendToCourier },
+          update: { autoSendToCourier },
+        });
+        await tx.auditLog.create({
+          data: {
+            userId: adminId,
+            action: 'COURIER_AUTO_SEND_UPDATED',
+            entityType: 'PLATFORM_SETTINGS',
+            entityId: PLATFORM_SETTINGS_ID,
+            changesBefore: { autoSendToCourier: before?.autoSendToCourier ?? false },
+            changesAfter: { autoSendToCourier },
+          },
+        });
+        return { autoSendToCourier };
+      }),
+    'Admin set courier auto-send'
+  );
+};
+
+export const courierSettingsService = { listAvailable, adminList, adminUpdate, adminSetAutoSend };

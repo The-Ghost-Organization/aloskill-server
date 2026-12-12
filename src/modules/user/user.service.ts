@@ -186,6 +186,7 @@ const getStudentDashboard = (req: Request) => {
 
     const paidOnlineStatuses = new Set([
       'PAID',
+      'CONFIRMED',
       'PROCESSING',
       'SHIPPED',
       'OUT_FOR_DELIVERY',
@@ -221,7 +222,7 @@ const getStudentDashboard = (req: Request) => {
     const booksPurchased = uniquePurchasedBookIds.size;
     const productsPurchased = new Set(successfulOrders.flatMap(order => order.orderItems.flatMap(item => item.productId ? [item.productId] : []))).size;
     const inTransitOrders = orders.filter(order =>
-      ['PROCESSING', 'SHIPPED', 'OUT_FOR_DELIVERY'].includes(order.status)
+      ['CONFIRMED', 'PROCESSING', 'SHIPPED', 'OUT_FOR_DELIVERY'].includes(order.status)
     ).length;
     const totalSpent = successfulOrders.reduce((sum, order) => sum + Number(order.totalAmount), 0);
 

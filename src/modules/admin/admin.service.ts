@@ -310,6 +310,7 @@ const adminDashboard = async (req: Request) =>
     const chartStart = startOfDay(new Date(now.getTime() - 11 * 7 * 24 * 60 * 60 * 1000));
     const paidOrderStatuses = [
       'PAID',
+      'CONFIRMED',
       'PROCESSING',
       'SHIPPED',
       'OUT_FOR_DELIVERY',
@@ -785,7 +786,7 @@ const adminCourses = async (req: Request) => {
               courseId: { in: ids },
               status: { not: 'REFUNDED' },
               order: {
-                status: { in: ['PAID', 'PROCESSING', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'] },
+                status: { in: ['PAID', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'] },
               },
             },
             _sum: { price: true, quantity: true },

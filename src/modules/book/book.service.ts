@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/no-base-to-string */
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
+import { digitalAccessOrderWhere } from '../order/order.fulfilment.logic.js';
 import { queueLearnerSync } from '../gamification/gamification.service.js';
 import { Decimal } from '@prisma/client/runtime/client';
 import { type Request } from 'express';
@@ -1345,18 +1346,7 @@ const getAllBooksDataforUser = async (req: Request) => {
           },
           {
             format: PurchaseFormat.DIGITAL,
-            order: {
-              userId: userProfile.id,
-              status: {
-                in: [
-                  OrderStatus.PAID,
-                  OrderStatus.PROCESSING,
-                  OrderStatus.SHIPPED,
-                  OrderStatus.OUT_FOR_DELIVERY,
-                  OrderStatus.DELIVERED,
-                ],
-              },
-            },
+            order: { userId: userProfile.id, ...digitalAccessOrderWhere },
           },
         ],
       },
@@ -1460,15 +1450,7 @@ const getPurchasedEbookFile = async (req: Request) => {
         bookId: { not: null },
         order: {
           user: { email: userEmail, deletedAt: null, status: 'ACTIVE' },
-          status: {
-            in: [
-              OrderStatus.PAID,
-              OrderStatus.PROCESSING,
-              OrderStatus.SHIPPED,
-              OrderStatus.OUT_FOR_DELIVERY,
-              OrderStatus.DELIVERED,
-            ],
-          },
+          ...digitalAccessOrderWhere,
         },
       },
       select: {

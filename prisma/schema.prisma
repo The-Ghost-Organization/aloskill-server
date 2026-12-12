@@ -168,6 +168,8 @@ enum OrderStatus {
   FAILED
   CANCELLED
   REFUNDED
+  /// Parcel came back to us (refused, undeliverable or returned by the buyer).
+  RETURNED
 }
 
 enum OrderItemStatus {
@@ -1168,6 +1170,11 @@ model Order {
   courierStatus             String?
   courierStatusUpdatedAt    DateTime?
   courierLastError          String?
+  /// Courier and tracking number an admin typed in by hand (any courier,
+  /// including ones Aloskill has no API for). Shown to the buyer.
+  deliveryCourierName       String?
+  deliveryTrackingNumber    String?
+  statusEvents              OrderStatusEvent[]
   stockReservationExpiresAt DateTime?
   couponId                  String?
   coupon                    Coupon?              @relation(fields: [couponId], references: [id], onDelete: SetNull)
@@ -1227,6 +1234,25 @@ model OrderItem {
   @@index([productId])
   @@index([bundleId])
   @@map("order_items")
+}
+
+/// One step in an order's delivery history, recorded when an admin confirms,
+/// advances, cancels or marks a parcel returned (or sends it to a courier API).
+model OrderStatusEvent {
+  id                 String      @id @default(uuid())
+  orderId            String
+  order              Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status             OrderStatus
+  note               String?     @db.VarChar(500)
+  /// false = admin-only note; the buyer still sees the step itself.
+  noteVisibleToBuyer Boolean     @default(true)
+  courierName        String?
+  trackingNumber     String?
+  createdById        String?
+  createdAt          DateTime    @default(now())
+
+  @@index([orderId, createdAt])
+  @@map("order_status_events")
 }
 
 model ShippingAddress {
@@ -1702,6 +1728,11 @@ model PlatformSettings {
   maintenanceMode    Boolean @default(false)
   maintenanceMessage String?
   registrationOpen   Boolean @default(true)
+
+  // === ORDERS ===
+  /// Off: physical orders wait for an admin to confirm and ship them by hand.
+  /// On: they are sent to an available courier API as soon as they are placed or paid.
+  autoSendToCourier Boolean @default(false)
 
   @@map("platform_settings")
 }

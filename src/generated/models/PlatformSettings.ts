@@ -69,6 +69,7 @@ export type PlatformSettingsMinAggregateOutputType = {
   maintenanceMode: boolean | null
   maintenanceMessage: string | null
   registrationOpen: boolean | null
+  autoSendToCourier: boolean | null
 }
 
 export type PlatformSettingsMaxAggregateOutputType = {
@@ -96,6 +97,7 @@ export type PlatformSettingsMaxAggregateOutputType = {
   maintenanceMode: boolean | null
   maintenanceMessage: string | null
   registrationOpen: boolean | null
+  autoSendToCourier: boolean | null
 }
 
 export type PlatformSettingsCountAggregateOutputType = {
@@ -123,6 +125,7 @@ export type PlatformSettingsCountAggregateOutputType = {
   maintenanceMode: number
   maintenanceMessage: number
   registrationOpen: number
+  autoSendToCourier: number
   _all: number
 }
 
@@ -170,6 +173,7 @@ export type PlatformSettingsMinAggregateInputType = {
   maintenanceMode?: true
   maintenanceMessage?: true
   registrationOpen?: true
+  autoSendToCourier?: true
 }
 
 export type PlatformSettingsMaxAggregateInputType = {
@@ -197,6 +201,7 @@ export type PlatformSettingsMaxAggregateInputType = {
   maintenanceMode?: true
   maintenanceMessage?: true
   registrationOpen?: true
+  autoSendToCourier?: true
 }
 
 export type PlatformSettingsCountAggregateInputType = {
@@ -224,6 +229,7 @@ export type PlatformSettingsCountAggregateInputType = {
   maintenanceMode?: true
   maintenanceMessage?: true
   registrationOpen?: true
+  autoSendToCourier?: true
   _all?: true
 }
 
@@ -338,6 +344,7 @@ export type PlatformSettingsGroupByOutputType = {
   maintenanceMode: boolean
   maintenanceMessage: string | null
   registrationOpen: boolean
+  autoSendToCourier: boolean
   _count: PlatformSettingsCountAggregateOutputType | null
   _avg: PlatformSettingsAvgAggregateOutputType | null
   _sum: PlatformSettingsSumAggregateOutputType | null
@@ -388,6 +395,7 @@ export type PlatformSettingsWhereInput = {
   maintenanceMode?: Prisma.BoolFilter<"PlatformSettings"> | boolean
   maintenanceMessage?: Prisma.StringNullableFilter<"PlatformSettings"> | string | null
   registrationOpen?: Prisma.BoolFilter<"PlatformSettings"> | boolean
+  autoSendToCourier?: Prisma.BoolFilter<"PlatformSettings"> | boolean
 }
 
 export type PlatformSettingsOrderByWithRelationInput = {
@@ -415,6 +423,7 @@ export type PlatformSettingsOrderByWithRelationInput = {
   maintenanceMode?: Prisma.SortOrder
   maintenanceMessage?: Prisma.SortOrderInput | Prisma.SortOrder
   registrationOpen?: Prisma.SortOrder
+  autoSendToCourier?: Prisma.SortOrder
 }
 
 export type PlatformSettingsWhereUniqueInput = Prisma.AtLeast<{
@@ -445,6 +454,7 @@ export type PlatformSettingsWhereUniqueInput = Prisma.AtLeast<{
   maintenanceMode?: Prisma.BoolFilter<"PlatformSettings"> | boolean
   maintenanceMessage?: Prisma.StringNullableFilter<"PlatformSettings"> | string | null
   registrationOpen?: Prisma.BoolFilter<"PlatformSettings"> | boolean
+  autoSendToCourier?: Prisma.BoolFilter<"PlatformSettings"> | boolean
 }, "id">
 
 export type PlatformSettingsOrderByWithAggregationInput = {
@@ -472,6 +482,7 @@ export type PlatformSettingsOrderByWithAggregationInput = {
   maintenanceMode?: Prisma.SortOrder
   maintenanceMessage?: Prisma.SortOrderInput | Prisma.SortOrder
   registrationOpen?: Prisma.SortOrder
+  autoSendToCourier?: Prisma.SortOrder
   _count?: Prisma.PlatformSettingsCountOrderByAggregateInput
   _avg?: Prisma.PlatformSettingsAvgOrderByAggregateInput
   _max?: Prisma.PlatformSettingsMaxOrderByAggregateInput
@@ -507,6 +518,7 @@ export type PlatformSettingsScalarWhereWithAggregatesInput = {
   maintenanceMode?: Prisma.BoolWithAggregatesFilter<"PlatformSettings"> | boolean
   maintenanceMessage?: Prisma.StringNullableWithAggregatesFilter<"PlatformSettings"> | string | null
   registrationOpen?: Prisma.BoolWithAggregatesFilter<"PlatformSettings"> | boolean
+  autoSendToCourier?: Prisma.BoolWithAggregatesFilter<"PlatformSettings"> | boolean
 }
 
 export type PlatformSettingsCreateInput = {
@@ -534,6 +546,7 @@ export type PlatformSettingsCreateInput = {
   maintenanceMode?: boolean
   maintenanceMessage?: string | null
   registrationOpen?: boolean
+  autoSendToCourier?: boolean
 }
 
 export type PlatformSettingsUncheckedCreateInput = {
@@ -561,6 +574,7 @@ export type PlatformSettingsUncheckedCreateInput = {
   maintenanceMode?: boolean
   maintenanceMessage?: string | null
   registrationOpen?: boolean
+  autoSendToCourier?: boolean
 }
 
 export type PlatformSettingsUpdateInput = {
@@ -588,6 +602,7 @@ export type PlatformSettingsUpdateInput = {
   maintenanceMode?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maintenanceMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationOpen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoSendToCourier?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type PlatformSettingsUncheckedUpdateInput = {
@@ -615,6 +630,7 @@ export type PlatformSettingsUncheckedUpdateInput = {
   maintenanceMode?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maintenanceMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationOpen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoSendToCourier?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type PlatformSettingsCreateManyInput = {
@@ -642,6 +658,7 @@ export type PlatformSettingsCreateManyInput = {
   maintenanceMode?: boolean
   maintenanceMessage?: string | null
   registrationOpen?: boolean
+  autoSendToCourier?: boolean
 }
 
 export type PlatformSettingsUpdateManyMutationInput = {
@@ -669,6 +686,7 @@ export type PlatformSettingsUpdateManyMutationInput = {
   maintenanceMode?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maintenanceMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationOpen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoSendToCourier?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type PlatformSettingsUncheckedUpdateManyInput = {
@@ -696,6 +714,7 @@ export type PlatformSettingsUncheckedUpdateManyInput = {
   maintenanceMode?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maintenanceMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationOpen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoSendToCourier?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type PlatformSettingsCountOrderByAggregateInput = {
@@ -723,6 +742,7 @@ export type PlatformSettingsCountOrderByAggregateInput = {
   maintenanceMode?: Prisma.SortOrder
   maintenanceMessage?: Prisma.SortOrder
   registrationOpen?: Prisma.SortOrder
+  autoSendToCourier?: Prisma.SortOrder
 }
 
 export type PlatformSettingsAvgOrderByAggregateInput = {
@@ -759,6 +779,7 @@ export type PlatformSettingsMaxOrderByAggregateInput = {
   maintenanceMode?: Prisma.SortOrder
   maintenanceMessage?: Prisma.SortOrder
   registrationOpen?: Prisma.SortOrder
+  autoSendToCourier?: Prisma.SortOrder
 }
 
 export type PlatformSettingsMinOrderByAggregateInput = {
@@ -786,6 +807,7 @@ export type PlatformSettingsMinOrderByAggregateInput = {
   maintenanceMode?: Prisma.SortOrder
   maintenanceMessage?: Prisma.SortOrder
   registrationOpen?: Prisma.SortOrder
+  autoSendToCourier?: Prisma.SortOrder
 }
 
 export type PlatformSettingsSumOrderByAggregateInput = {
@@ -828,6 +850,7 @@ export type PlatformSettingsSelect<ExtArgs extends runtime.Types.Extensions.Inte
   maintenanceMode?: boolean
   maintenanceMessage?: boolean
   registrationOpen?: boolean
+  autoSendToCourier?: boolean
 }, ExtArgs["result"]["platformSettings"]>
 
 export type PlatformSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -855,6 +878,7 @@ export type PlatformSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   maintenanceMode?: boolean
   maintenanceMessage?: boolean
   registrationOpen?: boolean
+  autoSendToCourier?: boolean
 }, ExtArgs["result"]["platformSettings"]>
 
 export type PlatformSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -882,6 +906,7 @@ export type PlatformSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   maintenanceMode?: boolean
   maintenanceMessage?: boolean
   registrationOpen?: boolean
+  autoSendToCourier?: boolean
 }, ExtArgs["result"]["platformSettings"]>
 
 export type PlatformSettingsSelectScalar = {
@@ -909,9 +934,10 @@ export type PlatformSettingsSelectScalar = {
   maintenanceMode?: boolean
   maintenanceMessage?: boolean
   registrationOpen?: boolean
+  autoSendToCourier?: boolean
 }
 
-export type PlatformSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"globalProductCommission" | "globalBookCommission" | "globalCourseCommission" | "coursePlatformFeeType" | "coursePlatformFeeValue" | "holdingPeriodDays" | "minimumPayout" | "financeActivatedAt" | "id" | "createdAt" | "updatedAt" | "platformName" | "logo" | "favicon" | "contactEmail" | "supportPhone" | "seoTitle" | "seoDescription" | "ogImage" | "whatsappNumber" | "whatsappMessage" | "maintenanceMode" | "maintenanceMessage" | "registrationOpen", ExtArgs["result"]["platformSettings"]>
+export type PlatformSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"globalProductCommission" | "globalBookCommission" | "globalCourseCommission" | "coursePlatformFeeType" | "coursePlatformFeeValue" | "holdingPeriodDays" | "minimumPayout" | "financeActivatedAt" | "id" | "createdAt" | "updatedAt" | "platformName" | "logo" | "favicon" | "contactEmail" | "supportPhone" | "seoTitle" | "seoDescription" | "ogImage" | "whatsappNumber" | "whatsappMessage" | "maintenanceMode" | "maintenanceMessage" | "registrationOpen" | "autoSendToCourier", ExtArgs["result"]["platformSettings"]>
 
 export type $PlatformSettingsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PlatformSettings"
@@ -941,6 +967,11 @@ export type $PlatformSettingsPayload<ExtArgs extends runtime.Types.Extensions.In
     maintenanceMode: boolean
     maintenanceMessage: string | null
     registrationOpen: boolean
+    /**
+     * Off: physical orders wait for an admin to confirm and ship them by hand.
+     * On: they are sent to an available courier API as soon as they are placed or paid.
+     */
+    autoSendToCourier: boolean
   }, ExtArgs["result"]["platformSettings"]>
   composites: {}
 }
@@ -1388,6 +1419,7 @@ export interface PlatformSettingsFieldRefs {
   readonly maintenanceMode: Prisma.FieldRef<"PlatformSettings", 'Boolean'>
   readonly maintenanceMessage: Prisma.FieldRef<"PlatformSettings", 'String'>
   readonly registrationOpen: Prisma.FieldRef<"PlatformSettings", 'Boolean'>
+  readonly autoSendToCourier: Prisma.FieldRef<"PlatformSettings", 'Boolean'>
 }
     
 

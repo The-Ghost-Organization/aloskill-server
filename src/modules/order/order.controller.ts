@@ -90,10 +90,14 @@ const adminListCouriers = catchAsync(async (req, res): Promise<void> => {
 const adminUpdateCourier = catchAsync(async (req, res): Promise<void> => {
   ResponseHandler.ok(res, 'Courier updated', await courierSettingsService.adminUpdate(req));
 });
+const adminSetCourierAutoSend = catchAsync(async (req, res): Promise<void> => {
+  ResponseHandler.ok(res, 'Courier auto-send updated', await courierSettingsService.adminSetAutoSend(req));
+});
 export const orderController = {
   listAvailableCouriers,
   adminListCouriers,
   adminUpdateCourier,
+  adminSetCourierAutoSend,
   listAdminOrders,
   getAdminOrder,
   adminRefreshOrderTracking,

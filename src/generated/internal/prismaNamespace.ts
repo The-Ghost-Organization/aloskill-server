@@ -415,6 +415,7 @@ export const ModelName = {
   Wishlist: 'Wishlist',
   Order: 'Order',
   OrderItem: 'OrderItem',
+  OrderStatusEvent: 'OrderStatusEvent',
   ShippingAddress: 'ShippingAddress',
   PaymentTransaction: 'PaymentTransaction',
   Payout: 'Payout',
@@ -472,7 +473,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userSession" | "refreshToken" | "userRoleAssignment" | "permission" | "rolePermission" | "studentProfile" | "instructorProfile" | "creatorSpecialty" | "instructorSkill" | "socialLink" | "videoUploadJob" | "videoHostingSettings" | "course" | "courseInstructor" | "module" | "lesson" | "lessonFile" | "lessonDiscussion" | "lessonComment" | "enrollment" | "lessonProgress" | "review" | "book" | "bookAuthor" | "bookCoAuthor" | "bookFile" | "viewLog" | "wishlist" | "order" | "orderItem" | "shippingAddress" | "paymentTransaction" | "payout" | "payoutMethod" | "bankName" | "category" | "bookCategory" | "tag" | "courseTag" | "certificate" | "notification" | "conversation" | "conversationParticipant" | "message" | "quiz" | "quizQuestion" | "questionOption" | "quizResult" | "assignmentSubmission" | "assignmentFile" | "auditLog" | "platformSettings" | "siteAppearance" | "product" | "productReceipt" | "financialEntry" | "payoutItem" | "coupon" | "couponRedemption" | "bundle" | "bundleItem" | "courierSetting" | "lessonNote" | "broadcast" | "contentPage" | "adminAccess" | "pointsEntry" | "userAchievement" | "gamificationSettings" | "promoGame" | "promoGamePlay" | "instructorBadge"
+    modelProps: "user" | "userSession" | "refreshToken" | "userRoleAssignment" | "permission" | "rolePermission" | "studentProfile" | "instructorProfile" | "creatorSpecialty" | "instructorSkill" | "socialLink" | "videoUploadJob" | "videoHostingSettings" | "course" | "courseInstructor" | "module" | "lesson" | "lessonFile" | "lessonDiscussion" | "lessonComment" | "enrollment" | "lessonProgress" | "review" | "book" | "bookAuthor" | "bookCoAuthor" | "bookFile" | "viewLog" | "wishlist" | "order" | "orderItem" | "orderStatusEvent" | "shippingAddress" | "paymentTransaction" | "payout" | "payoutMethod" | "bankName" | "category" | "bookCategory" | "tag" | "courseTag" | "certificate" | "notification" | "conversation" | "conversationParticipant" | "message" | "quiz" | "quizQuestion" | "questionOption" | "quizResult" | "assignmentSubmission" | "assignmentFile" | "auditLog" | "platformSettings" | "siteAppearance" | "product" | "productReceipt" | "financialEntry" | "payoutItem" | "coupon" | "couponRedemption" | "bundle" | "bundleItem" | "courierSetting" | "lessonNote" | "broadcast" | "contentPage" | "adminAccess" | "pointsEntry" | "userAchievement" | "gamificationSettings" | "promoGame" | "promoGamePlay" | "instructorBadge"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2767,6 +2768,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.OrderItemCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.OrderItemCountAggregateOutputType> | number
+        }
+      }
+    }
+    OrderStatusEvent: {
+      payload: Prisma.$OrderStatusEventPayload<ExtArgs>
+      fields: Prisma.OrderStatusEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OrderStatusEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderStatusEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OrderStatusEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderStatusEventPayload>
+        }
+        findFirst: {
+          args: Prisma.OrderStatusEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderStatusEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OrderStatusEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderStatusEventPayload>
+        }
+        findMany: {
+          args: Prisma.OrderStatusEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderStatusEventPayload>[]
+        }
+        create: {
+          args: Prisma.OrderStatusEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderStatusEventPayload>
+        }
+        createMany: {
+          args: Prisma.OrderStatusEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OrderStatusEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderStatusEventPayload>[]
+        }
+        delete: {
+          args: Prisma.OrderStatusEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderStatusEventPayload>
+        }
+        update: {
+          args: Prisma.OrderStatusEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderStatusEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.OrderStatusEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OrderStatusEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OrderStatusEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderStatusEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.OrderStatusEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderStatusEventPayload>
+        }
+        aggregate: {
+          args: Prisma.OrderStatusEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOrderStatusEvent>
+        }
+        groupBy: {
+          args: Prisma.OrderStatusEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrderStatusEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OrderStatusEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrderStatusEventCountAggregateOutputType> | number
         }
       }
     }
@@ -6507,6 +6582,8 @@ export const OrderScalarFieldEnum = {
   courierStatus: 'courierStatus',
   courierStatusUpdatedAt: 'courierStatusUpdatedAt',
   courierLastError: 'courierLastError',
+  deliveryCourierName: 'deliveryCourierName',
+  deliveryTrackingNumber: 'deliveryTrackingNumber',
   stockReservationExpiresAt: 'stockReservationExpiresAt',
   couponId: 'couponId',
   couponCode: 'couponCode',
@@ -6540,6 +6617,21 @@ export const OrderItemScalarFieldEnum = {
 } as const
 
 export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof typeof OrderItemScalarFieldEnum]
+
+
+export const OrderStatusEventScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  status: 'status',
+  note: 'note',
+  noteVisibleToBuyer: 'noteVisibleToBuyer',
+  courierName: 'courierName',
+  trackingNumber: 'trackingNumber',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type OrderStatusEventScalarFieldEnum = (typeof OrderStatusEventScalarFieldEnum)[keyof typeof OrderStatusEventScalarFieldEnum]
 
 
 export const ShippingAddressScalarFieldEnum = {
@@ -6889,7 +6981,8 @@ export const PlatformSettingsScalarFieldEnum = {
   whatsappMessage: 'whatsappMessage',
   maintenanceMode: 'maintenanceMode',
   maintenanceMessage: 'maintenanceMessage',
-  registrationOpen: 'registrationOpen'
+  registrationOpen: 'registrationOpen',
+  autoSendToCourier: 'autoSendToCourier'
 } as const
 
 export type PlatformSettingsScalarFieldEnum = (typeof PlatformSettingsScalarFieldEnum)[keyof typeof PlatformSettingsScalarFieldEnum]
@@ -8172,6 +8265,7 @@ export type GlobalOmitConfig = {
   wishlist?: Prisma.WishlistOmit
   order?: Prisma.OrderOmit
   orderItem?: Prisma.OrderItemOmit
+  orderStatusEvent?: Prisma.OrderStatusEventOmit
   shippingAddress?: Prisma.ShippingAddressOmit
   paymentTransaction?: Prisma.PaymentTransactionOmit
   payout?: Prisma.PayoutOmit

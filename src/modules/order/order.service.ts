@@ -41,6 +41,14 @@ import { decryptPhoneNumber, encryptPhoneNumber } from '../../utils/phoneNumber.
 import { notificationService } from '../notification/notification.service.js';
 import type { EPSPayload, UddoktapayPayload } from './order.validation.js';
 import { AdminOrderStatusSchema, AdminOrdersQuerySchema } from './order.admin.validation.js';
+import { PLATFORM_SETTINGS_ID } from '../settings/settings.service.js';
+import {
+  isAwaitingConfirmation,
+  isReadyToShip,
+  restocksOn,
+  STATUS_HEADLINE,
+  transitionError,
+} from './order.fulfilment.logic.js';
 
 const notifyOrder = async (
   orderId: string,
@@ -256,7 +264,7 @@ const checkEPSTransaction = async (merchantTransactionId: string) => {
   return readEPSResponse<EPSVerifyResponse>(response);
 };
 
-const createCourierConsignmentForOrder = async (orderId: string) => {
+const createCourierConsignmentForOrder = async (orderId: string, adminId?: string) => {
   const order = await executeDbOperation(prisma =>
     prisma.order.findUnique({
       where: { id: orderId },
@@ -276,7 +284,7 @@ const createCourierConsignmentForOrder = async (orderId: string) => {
   if (order.courierTrackingCode) {
     return order.courierTrackingCode;
   }
-  if (order.paymentMethod !== PaymentMethod.CASH_ON_DELIVERY && order.status !== OrderStatus.PAID) {
+  if (!isReadyToShip(order)) {
     return null;
   }
 
@@ -350,6 +358,16 @@ const createCourierConsignmentForOrder = async (orderId: string) => {
             shippedAt: new Date(),
           },
         }),
+        prisma.orderStatusEvent.create({
+          data: {
+            orderId: order.id,
+            status: progressToOrderStatus[adapter.progress(consignment.status)] ?? OrderStatus.PROCESSING,
+            courierName: adapter.label,
+            trackingNumber: consignment.trackingCode,
+            note: `Booked with ${adapter.label}.`,
+            createdById: adminId ?? null,
+          },
+        }),
       ])
     );
     return consignment.trackingCode;
@@ -363,6 +381,23 @@ const createCourierConsignmentForOrder = async (orderId: string) => {
     );
     return null;
   }
+};
+
+/**
+ * Checkout and payment call this. Physical orders now wait for an admin to
+ * confirm and ship them; they go straight to a courier API only when
+ * "Send new orders to the courier automatically" is on.
+ */
+const autoSendToCourierIfEnabled = async (orderId: string) => {
+  const settings = await executeDbOperation(
+    prisma =>
+      prisma.platformSettings.findUnique({
+        where: { id: PLATFORM_SETTINGS_ID },
+        select: { autoSendToCourier: true },
+      }),
+    'Read courier auto-send setting'
+  );
+  return settings?.autoSendToCourier ? createCourierConsignmentForOrder(orderId) : null;
 };
 
 const releasePhysicalStockForFailedOrder = async (
@@ -993,7 +1028,7 @@ const createOrderWithUDDOKTAPAY = async (req: Request) => {
   }
 
   if (isCashOnDelivery) {
-    const trackingCode = await createCourierConsignmentForOrder(createOrder.orderData.id);
+    const trackingCode = await autoSendToCourierIfEnabled(createOrder.orderData.id);
     return {
       orderId: createOrder.orderData.id,
       paymentType: 'CASH_ON_DELIVERY' as const,
@@ -1146,7 +1181,7 @@ const verifyPayment = async (req: Request) => {
         return { count: 1 };
       })
     );
-    await createCourierConsignmentForOrder(orderId);
+    await autoSendToCourierIfEnabled(orderId);
     if (changed.count) {
       await notifyOrder(
         orderId,
@@ -1501,7 +1536,7 @@ const createOrderWithEPS = async (req: Request) => {
   }
   if (Number(createOrder.orderData.totalAmount) === 0) {
     // No EPS auth, phone requirement, payment record, revenue, or gateway call.
-    await createCourierConsignmentForOrder(createOrder.orderData.id).catch(error =>
+    await autoSendToCourierIfEnabled(createOrder.orderData.id).catch(error =>
       console.error('Free order courier follow-up failed', error)
     );
     await notifyOrder(
@@ -1519,7 +1554,7 @@ const createOrderWithEPS = async (req: Request) => {
   }
 
   if (isCashOnDelivery) {
-    const trackingCode = await createCourierConsignmentForOrder(createOrder.orderData.id);
+    const trackingCode = await autoSendToCourierIfEnabled(createOrder.orderData.id);
     return {
       orderId: createOrder.orderData.id,
       paymentType: 'CASH_ON_DELIVERY' as const,
@@ -1698,7 +1733,7 @@ const verifyEPSPaymentByTransactionId = async (
   }
   if (localPayment.order.financeSettledAt || localPayment.status === TransactionStatus.REFUNDED) {
     if (localPayment.status !== TransactionStatus.REFUNDED) {
-      await createCourierConsignmentForOrder(localPayment.order.id);
+      await autoSendToCourierIfEnabled(localPayment.order.id);
     }
     return {
       paymentStatus:
@@ -1723,7 +1758,7 @@ const verifyEPSPaymentByTransactionId = async (
         data: { status: OrderItemStatus.COMPLETED },
       })
     );
-    await createCourierConsignmentForOrder(localPayment.order.id);
+    await autoSendToCourierIfEnabled(localPayment.order.id);
     return {
       paymentStatus: 'PAID' as const,
       orderId: localPayment.order.id,
@@ -1844,7 +1879,7 @@ const verifyEPSPaymentByTransactionId = async (
       })
     );
 
-    await createCourierConsignmentForOrder(localPayment.order.id);
+    await autoSendToCourierIfEnabled(localPayment.order.id);
     await notifyOrder(
       localPayment.order.id,
       'PAYMENT_SUCCESS',
@@ -2053,6 +2088,8 @@ const getMyOrders = async (req: Request) => {
         courierStatus: true,
         courierStatusUpdatedAt: true,
         courierLastError: true,
+        deliveryCourierName: true,
+        deliveryTrackingNumber: true,
         couponCode: true,
         discountAmount: true,
         createdAt: true,
@@ -2114,6 +2151,8 @@ const getMyOrderById = async (req: Request) => {
         courierStatus: true,
         courierStatusUpdatedAt: true,
         courierLastError: true,
+        deliveryCourierName: true,
+        deliveryTrackingNumber: true,
         couponCode: true,
         discountAmount: true,
         createdAt: true,
@@ -2135,6 +2174,18 @@ const getMyOrderById = async (req: Request) => {
             course: { select: { id: true, title: true, thumbnailUrl: true } },
           },
         },
+        statusEvents: {
+          orderBy: { createdAt: 'asc' },
+          select: {
+            id: true,
+            status: true,
+            note: true,
+            noteVisibleToBuyer: true,
+            courierName: true,
+            trackingNumber: true,
+            createdAt: true,
+          },
+        },
       },
     })
   );
@@ -2145,6 +2196,11 @@ const getMyOrderById = async (req: Request) => {
 
   return {
     ...order,
+    // Admin-only notes stay on the server; the buyer still sees the step.
+    statusEvents: order.statusEvents.map(({ noteVisibleToBuyer, note, ...event }) => ({
+      ...event,
+      note: noteVisibleToBuyer ? note : null,
+    })),
     totalAmount: Number(order.totalAmount),
     shippingCost: Number(order.shippingCost),
     discountAmount: Number(order.discountAmount),
@@ -2188,6 +2244,8 @@ const adminOrderSelect = {
   courierStatus: true,
   courierStatusUpdatedAt: true,
   courierLastError: true,
+  deliveryCourierName: true,
+  deliveryTrackingNumber: true,
   couponCode: true,
   discountAmount: true,
   createdAt: true,
@@ -2223,7 +2281,12 @@ type AdminOrderRow = Prisma.OrderGetPayload<{ select: typeof adminOrderSelect }>
 
 const formatAdminOrder = (order: AdminOrderRow) => {
   const physical = order.orderItems.some(item => item.format === PurchaseFormat.PHYSICAL);
-  const paidOrCod = order.status !== OrderStatus.PENDING && order.status !== OrderStatus.FAILED;
+  const fulfilment = {
+    status: order.status,
+    paymentMethod: order.paymentMethod,
+    totalIsZero: order.totalAmount.isZero(),
+    hasPhysicalItems: physical,
+  };
   return {
     ...order,
     totalAmount: Number(order.totalAmount),
@@ -2237,13 +2300,35 @@ const formatAdminOrder = (order: AdminOrderRow) => {
     },
     orderItems: order.orderItems.map(item => ({ ...item, price: Number(item.price) })),
     isPhysical: physical,
+    awaitingConfirmation: isAwaitingConfirmation(fulfilment),
+    /** Steps the admin may pick now, with the reason when one is blocked. */
+    allowedStatuses: (['CONFIRMED', 'PROCESSING', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED', 'RETURNED'] as const)
+      .filter(next => next !== order.status && transitionError(fulfilment, next) === null),
+    canUpdateDelivery: transitionError(fulfilment, 'CONFIRMED') === null || order.status === OrderStatus.DELIVERED,
     canSendToCourier:
       physical &&
       !order.courierTrackingCode &&
       order.courierStatus !== 'creating' &&
-      (order.status === OrderStatus.PAID || (order.paymentMethod === PaymentMethod.CASH_ON_DELIVERY && paidOrCod)) &&
+      isReadyToShip(order) &&
       Boolean(order.shippingAddress),
   };
+};
+
+const physicalOrderItem = { some: { format: PurchaseFormat.PHYSICAL } } as const;
+
+/** New physical orders nobody has confirmed yet (mirrors isAwaitingConfirmation). */
+const toConfirmWhere: Prisma.OrderWhereInput = {
+  orderItems: physicalOrderItem,
+  OR: [
+    { status: OrderStatus.PAID },
+    { status: OrderStatus.PENDING, paymentMethod: PaymentMethod.CASH_ON_DELIVERY },
+  ],
+};
+
+/** Confirmed physical orders on their way to the buyer. */
+const inDeliveryWhere: Prisma.OrderWhereInput = {
+  orderItems: physicalOrderItem,
+  status: { in: [OrderStatus.CONFIRMED, OrderStatus.PROCESSING, OrderStatus.SHIPPED, OrderStatus.OUT_FOR_DELIVERY] },
 };
 
 const dayBoundary = (value: string, end: boolean) =>
@@ -2265,6 +2350,8 @@ const listAdminOrders = async (req: Request) => {
     });
   }
   if (q.courier === 'failed') {and.push({ courierLastError: { not: null }, courierTrackingCode: null });}
+  if (q.queue === 'to_confirm') {and.push(toConfirmWhere);}
+  if (q.queue === 'in_delivery') {and.push(inDeliveryWhere);}
   if (q.courier === 'dispatched') {and.push({ courierTrackingCode: { not: null } });}
   if (q.from || q.to) {
     and.push({
@@ -2282,12 +2369,13 @@ const listAdminOrders = async (req: Request) => {
         { shippingAddress: { is: { phone: { contains: q.search } } } },
         { shippingAddress: { is: { fullName: { contains: q.search, mode: 'insensitive' } } } },
         { courierTrackingCode: q.search },
+        { deliveryTrackingNumber: q.search },
       ],
     });
   }
   const where: Prisma.OrderWhereInput = { AND: and };
 
-  const [orders, total, needsDispatch, courierFailed] = await executeDbOperation(prisma =>
+  const [orders, total, toConfirm, inDelivery, courierFailed] = await executeDbOperation(prisma =>
     Promise.all([
       prisma.order.findMany({
         where,
@@ -2297,20 +2385,21 @@ const listAdminOrders = async (req: Request) => {
         select: adminOrderSelect,
       }),
       prisma.order.count({ where }),
+      prisma.order.count({ where: toConfirmWhere }),
+      prisma.order.count({ where: inDeliveryWhere }),
       prisma.order.count({
         where: {
-          orderItems: physicalItem,
+          courierLastError: { not: null },
           courierTrackingCode: null,
-          status: OrderStatus.PAID,
+          status: { notIn: [OrderStatus.CANCELLED, OrderStatus.REFUNDED, OrderStatus.RETURNED, OrderStatus.FAILED] },
         },
       }),
-      prisma.order.count({ where: { courierLastError: { not: null }, courierTrackingCode: null } }),
     ])
   );
 
   return {
     items: orders.map(formatAdminOrder),
-    summary: { needsDispatch, courierFailed },
+    summary: { toConfirm, inDelivery, courierFailed },
     pagination: { page: q.page, limit: q.limit, total, hasMore: q.page * q.limit < total },
   };
 };
@@ -2326,15 +2415,26 @@ const getAdminOrder = async (req: Request) => {
           orderBy: { createdAt: 'desc' },
           select: { id: true, provider: true, status: true, amount: true, providerTransactionId: true, createdAt: true },
         },
+        statusEvents: { orderBy: { createdAt: 'asc' } },
       },
     })
   );
   if (!order) {
     throw new AppError('Order not found', 404);
   }
+  const adminIds = [...new Set(order.statusEvents.flatMap(e => (e.createdById ? [e.createdById] : [])))];
+  const admins = adminIds.length
+    ? await executeDbOperation(prisma =>
+        prisma.user.findMany({ where: { id: { in: adminIds } }, select: { id: true, email: true } })
+      )
+    : [];
   return {
     ...formatAdminOrder(order),
     paymentTransactions: order.paymentTransactions.map(t => ({ ...t, amount: Number(t.amount) })),
+    statusEvents: order.statusEvents.map(e => ({
+      ...e,
+      createdBy: e.createdById ? (admins.find(a => a.id === e.createdById)?.email ?? 'Admin') : 'System',
+    })),
   };
 };
 
@@ -2346,7 +2446,7 @@ const adminRefreshOrderTracking = async (req: Request) => {
 const adminSendToCourier = async (req: Request) => {
   const admin = await assertAdmin(req.user?.email);
   const orderId = String(req.params.orderId);
-  const trackingCode = await createCourierConsignmentForOrder(orderId);
+  const trackingCode = await createCourierConsignmentForOrder(orderId, admin.id);
   const order = await executeDbOperation(prisma =>
     prisma.order.findUnique({ where: { id: orderId }, select: { courierLastError: true } })
   );
@@ -2364,65 +2464,150 @@ const adminSendToCourier = async (req: Request) => {
   return {
     courierSubmitted: Boolean(trackingCode),
     trackingCode,
-    error: trackingCode ? null : (order?.courierLastError ?? 'The order is not ready for the courier (unpaid, no physical items, no address, or already sending).'),
+    error: trackingCode ? null : (order?.courierLastError ?? 'The order is not ready for the courier (unpaid, no physical items, no address, already shipped, or already sending).'),
   };
 };
 
 const adminUpdateOrderStatus = async (req: Request) => {
   const admin = await assertAdmin(req.user?.email);
   const orderId = String(req.params.orderId);
-  const { status, note } = AdminOrderStatusSchema.parse(req.body ?? {});
+  const input = AdminOrderStatusSchema.parse(req.body ?? {});
+  const next = input.status;
   const updated = await executeDbOperation(prisma =>
     prisma.$transaction(async tx => {
+      // Lock the row so two admins clicking at once cannot both restock.
+      await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId} FOR UPDATE`;
       const order = await tx.order.findUnique({
         where: { id: orderId },
-        select: { id: true, status: true, paymentMethod: true },
+        select: {
+          id: true,
+          status: true,
+          paymentMethod: true,
+          totalAmount: true,
+          deliveryCourierName: true,
+          deliveryTrackingNumber: true,
+          orderItems: {
+            where: { format: PurchaseFormat.PHYSICAL },
+            select: { id: true, bookId: true, productId: true, quantity: true },
+          },
+        },
       });
       if (!order) {
         throw new AppError('Order not found', 404);
       }
-      const blocked: OrderStatus[] = [OrderStatus.PENDING, OrderStatus.FAILED, OrderStatus.CANCELLED, OrderStatus.REFUNDED];
-      if (blocked.includes(order.status) && order.paymentMethod !== PaymentMethod.CASH_ON_DELIVERY) {
-        throw new AppError(`An order that is ${order.status.toLowerCase()} cannot be moved to ${status.toLowerCase()}.`, 409);
+      const problem = transitionError(
+        {
+          status: order.status,
+          paymentMethod: order.paymentMethod,
+          totalIsZero: order.totalAmount.isZero(),
+          hasPhysicalItems: order.orderItems.length > 0,
+        },
+        next
+      );
+      if (problem) {
+        throw new AppError(problem, 409);
       }
+
+      const courierName = input.courierName === undefined ? order.deliveryCourierName : input.courierName;
+      const trackingNumber = input.trackingNumber === undefined ? order.deliveryTrackingNumber : input.trackingNumber;
+      const statusChanged = order.status !== next;
+      const trackingChanged =
+        courierName !== order.deliveryCourierName || trackingNumber !== order.deliveryTrackingNumber;
+      if (!statusChanged && !trackingChanged && !input.note) {
+        throw new AppError('Nothing to save. Pick a new status, change the tracking details, or add a note.', 400);
+      }
+
       const now = new Date();
       const saved = await tx.order.update({
         where: { id: orderId },
-        data: { status: status as OrderStatus },
-        select: { id: true, status: true },
+        data: {
+          status: next as OrderStatus,
+          deliveryCourierName: courierName,
+          deliveryTrackingNumber: trackingNumber,
+        },
+        select: { id: true, status: true, deliveryCourierName: true, deliveryTrackingNumber: true },
       });
-      if (status === 'SHIPPED' || status === 'OUT_FOR_DELIVERY') {
-        await tx.orderItem.updateMany({
-          where: { orderId, format: PurchaseFormat.PHYSICAL, status: { in: [OrderItemStatus.PENDING, OrderItemStatus.COMPLETED] } },
-          data: { status: OrderItemStatus.SHIPPED, shippedAt: now },
-        });
+
+      if (statusChanged) {
+        const physical = { orderId, format: PurchaseFormat.PHYSICAL } as const;
+        if (next === 'SHIPPED' || next === 'OUT_FOR_DELIVERY') {
+          await tx.orderItem.updateMany({
+            where: { ...physical, status: { in: [OrderItemStatus.PENDING, OrderItemStatus.COMPLETED] } },
+            data: { status: OrderItemStatus.SHIPPED, shippedAt: now },
+          });
+        } else if (next === 'DELIVERED') {
+          await tx.orderItem.updateMany({
+            where: { ...physical, status: { not: OrderItemStatus.REFUNDED } },
+            data: { status: OrderItemStatus.DELIVERED, deliveredAt: now },
+          });
+        } else if (next === 'CONFIRMED' || next === 'PROCESSING') {
+          // Stepping back from Shipped to fix a wrong click.
+          await tx.orderItem.updateMany({
+            where: { ...physical, status: OrderItemStatus.SHIPPED },
+            data: {
+              status:
+                order.paymentMethod === PaymentMethod.CASH_ON_DELIVERY ? OrderItemStatus.PENDING : OrderItemStatus.COMPLETED,
+              shippedAt: null,
+            },
+          });
+        }
+        if (restocksOn(next)) {
+          for (const item of order.orderItems) {
+            if (item.productId) {
+              await tx.product.update({ where: { id: item.productId }, data: { stock: { increment: item.quantity } } });
+            }
+            if (item.bookId) {
+              await tx.book.update({ where: { id: item.bookId }, data: { stock: { increment: item.quantity } } });
+            }
+          }
+        }
       }
-      if (status === 'DELIVERED') {
-        await tx.orderItem.updateMany({
-          where: { orderId, format: PurchaseFormat.PHYSICAL, status: { not: OrderItemStatus.REFUNDED } },
-          data: { status: OrderItemStatus.DELIVERED, deliveredAt: now },
-        });
-      }
+
+      await tx.orderStatusEvent.create({
+        data: {
+          orderId,
+          status: next as OrderStatus,
+          note: input.note ?? null,
+          noteVisibleToBuyer: input.noteVisibleToBuyer,
+          courierName,
+          trackingNumber,
+          createdById: admin.id,
+        },
+      });
       await tx.auditLog.create({
         data: {
           userId: admin.id,
           action: 'ADMIN_ORDER_STATUS_CHANGED',
           entityType: 'ORDER',
           entityId: orderId,
-          changesBefore: { status: order.status },
-          changesAfter: { status, note: note ?? null },
+          changesBefore: {
+            status: order.status,
+            courierName: order.deliveryCourierName,
+            trackingNumber: order.deliveryTrackingNumber,
+          },
+          changesAfter: { status: next, courierName, trackingNumber, note: input.note ?? null },
         },
       });
-      return { previous: order.status, saved };
+      return { statusChanged, trackingChanged, saved };
     })
   );
-  if (updated.previous !== updated.saved.status) {
+
+  const visibleNote = input.note && input.noteVisibleToBuyer ? input.note : null;
+  if (updated.statusChanged || updated.trackingChanged || visibleNote) {
+    const { deliveryCourierName: courier, deliveryTrackingNumber: tracking } = updated.saved;
+    const parts = [
+      updated.statusChanged
+        ? `Order #${orderId.slice(0, 8)} is now ${next.toLowerCase().replaceAll('_', ' ')}.`
+        : `Order #${orderId.slice(0, 8)} has a delivery update.`,
+      courier || tracking ? `Courier: ${[courier, tracking ? `tracking ${tracking}` : null].filter(Boolean).join(', ')}.` : null,
+      visibleNote,
+    ];
     await notifyOrder(
       orderId,
       'ORDER_UPDATE',
-      'Order status updated',
-      `Order #${orderId.slice(0, 8)} is now ${updated.saved.status.toLowerCase().replaceAll('_', ' ')}.`
-    );
+      updated.statusChanged ? STATUS_HEADLINE[next] : 'Delivery update',
+      parts.filter(Boolean).join(' ')
+    ).catch(error => console.error('Order notification failed', error));
   }
   return updated.saved;
 };

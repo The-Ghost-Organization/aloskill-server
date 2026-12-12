@@ -60,6 +60,8 @@ router.post(
 
 // Admin order management
 router.get('/admin/couriers', requireAdmin, orderController.adminListCouriers);
+// Declared before /admin/couriers/:courier so "auto-send" is not read as a courier code.
+router.patch('/admin/couriers/auto-send', requireAdmin, orderController.adminSetCourierAutoSend);
 router.patch('/admin/couriers/:courier', requireAdmin, orderController.adminUpdateCourier);
 router.get('/couriers', orderController.listAvailableCouriers);
 router.get('/admin/orders', requireAdmin, orderController.listAdminOrders);

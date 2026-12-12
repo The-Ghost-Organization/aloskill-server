@@ -2294,7 +2294,7 @@ const getInstructorDashboardData = async (req: Request) => {
               { paymentMethod: { not: PaymentMethod.CASH_ON_DELIVERY } },
               {
                 status: {
-                  in: [OrderStatus.PROCESSING, OrderStatus.SHIPPED, OrderStatus.OUT_FOR_DELIVERY],
+                  in: [OrderStatus.CONFIRMED, OrderStatus.PROCESSING, OrderStatus.SHIPPED, OrderStatus.OUT_FOR_DELIVERY],
                 },
               },
             ],

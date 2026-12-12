@@ -82,6 +82,7 @@ export const ModelName = {
   Wishlist: 'Wishlist',
   Order: 'Order',
   OrderItem: 'OrderItem',
+  OrderStatusEvent: 'OrderStatusEvent',
   ShippingAddress: 'ShippingAddress',
   PaymentTransaction: 'PaymentTransaction',
   Payout: 'Payout',
@@ -732,6 +733,8 @@ export const OrderScalarFieldEnum = {
   courierStatus: 'courierStatus',
   courierStatusUpdatedAt: 'courierStatusUpdatedAt',
   courierLastError: 'courierLastError',
+  deliveryCourierName: 'deliveryCourierName',
+  deliveryTrackingNumber: 'deliveryTrackingNumber',
   stockReservationExpiresAt: 'stockReservationExpiresAt',
   couponId: 'couponId',
   couponCode: 'couponCode',
@@ -765,6 +768,21 @@ export const OrderItemScalarFieldEnum = {
 } as const
 
 export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof typeof OrderItemScalarFieldEnum]
+
+
+export const OrderStatusEventScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  status: 'status',
+  note: 'note',
+  noteVisibleToBuyer: 'noteVisibleToBuyer',
+  courierName: 'courierName',
+  trackingNumber: 'trackingNumber',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type OrderStatusEventScalarFieldEnum = (typeof OrderStatusEventScalarFieldEnum)[keyof typeof OrderStatusEventScalarFieldEnum]
 
 
 export const ShippingAddressScalarFieldEnum = {
@@ -1114,7 +1132,8 @@ export const PlatformSettingsScalarFieldEnum = {
   whatsappMessage: 'whatsappMessage',
   maintenanceMode: 'maintenanceMode',
   maintenanceMessage: 'maintenanceMessage',
-  registrationOpen: 'registrationOpen'
+  registrationOpen: 'registrationOpen',
+  autoSendToCourier: 'autoSendToCourier'
 } as const
 
 export type PlatformSettingsScalarFieldEnum = (typeof PlatformSettingsScalarFieldEnum)[keyof typeof PlatformSettingsScalarFieldEnum]

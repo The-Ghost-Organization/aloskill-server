@@ -195,6 +195,12 @@ export type Order = Prisma.OrderModel
  */
 export type OrderItem = Prisma.OrderItemModel
 /**
+ * Model OrderStatusEvent
+ * One step in an order's delivery history, recorded when an admin confirms,
+ * advances, cancels or marks a parcel returned (or sends it to a courier API).
+ */
+export type OrderStatusEvent = Prisma.OrderStatusEventModel
+/**
  * Model ShippingAddress
  * 
  */
