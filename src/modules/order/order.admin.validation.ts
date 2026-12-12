@@ -27,8 +27,14 @@ export const AdminOrdersQuerySchema = z.object({
   /** to_confirm = new physical orders nobody has confirmed; in_delivery = confirmed but not delivered yet. */
   queue: z.enum(['all', 'to_confirm', 'in_delivery']).default('all'),
   search: z.string().trim().max(200).optional(),
-  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  from: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  to: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
 });
 
 /** Leaving the field out keeps the saved value; an empty string clears it. */

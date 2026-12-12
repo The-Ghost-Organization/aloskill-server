@@ -64,13 +64,18 @@ export const isCashOnDelivery = (order: Pick<FulfilmentOrder, 'paymentMethod'>):
  */
 export const isAwaitingConfirmation = (order: FulfilmentOrder): boolean =>
   order.hasPhysicalItems &&
-  (order.status === OrderStatus.PAID || (isCashOnDelivery(order) && order.status === OrderStatus.PENDING));
+  (order.status === OrderStatus.PAID ||
+    (isCashOnDelivery(order) && order.status === OrderStatus.PENDING));
 
 /** True while the order can be handed to a courier (API or by hand). */
 export const isReadyToShip = (order: Pick<FulfilmentOrder, 'status' | 'paymentMethod'>): boolean =>
   isCashOnDelivery(order)
-    ? ([OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.PROCESSING] as OrderStatus[]).includes(order.status)
-    : ([OrderStatus.PAID, OrderStatus.CONFIRMED, OrderStatus.PROCESSING] as OrderStatus[]).includes(order.status);
+    ? (
+        [OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.PROCESSING] as OrderStatus[]
+      ).includes(order.status)
+    : ([OrderStatus.PAID, OrderStatus.CONFIRMED, OrderStatus.PROCESSING] as OrderStatus[]).includes(
+        order.status
+      );
 
 /**
  * Why an admin may not move this order to `next`, or null when they may.
@@ -104,7 +109,11 @@ export function transitionError(order: FulfilmentOrder, next: AdminSettableStatu
     }
   }
   if (next === 'RETURNED') {
-    const shipped: OrderStatus[] = [OrderStatus.SHIPPED, OrderStatus.OUT_FOR_DELIVERY, OrderStatus.DELIVERED];
+    const shipped: OrderStatus[] = [
+      OrderStatus.SHIPPED,
+      OrderStatus.OUT_FOR_DELIVERY,
+      OrderStatus.DELIVERED,
+    ];
     if (!shipped.includes(current)) {
       return 'Only a parcel that was shipped can be marked returned. Cancel the order instead.';
     }
@@ -113,7 +122,8 @@ export function transitionError(order: FulfilmentOrder, next: AdminSettableStatu
 }
 
 /** States after which the parcel's stock goes back on the shelf. */
-export const restocksOn = (next: AdminSettableStatus): boolean => next === 'CANCELLED' || next === 'RETURNED';
+export const restocksOn = (next: AdminSettableStatus): boolean =>
+  next === 'CANCELLED' || next === 'RETURNED';
 
 export const STATUS_HEADLINE: Record<AdminSettableStatus, string> = {
   CONFIRMED: 'Order confirmed',

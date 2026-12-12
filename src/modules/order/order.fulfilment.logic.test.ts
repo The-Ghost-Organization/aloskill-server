@@ -14,7 +14,8 @@ const order = (over: Partial<FulfilmentOrder> = {}): FulfilmentOrder => ({
   hasPhysicalItems: true,
   ...over,
 });
-const cod = (over: Partial<FulfilmentOrder> = {}) => order({ paymentMethod: 'CASH_ON_DELIVERY', status: 'PENDING', ...over });
+const cod = (over: Partial<FulfilmentOrder> = {}) =>
+  order({ paymentMethod: 'CASH_ON_DELIVERY', status: 'PENDING', ...over });
 
 void test('a paid online order and a new COD order wait for confirmation', () => {
   assert.equal(isAwaitingConfirmation(order()), true);
@@ -32,7 +33,10 @@ void test('admins confirm and advance a paid order, and can step back', () => {
 });
 
 void test('an unpaid online order cannot be confirmed', () => {
-  assert.match(transitionError(order({ status: 'PENDING' }), 'CONFIRMED') ?? '', /waiting for online payment/);
+  assert.match(
+    transitionError(order({ status: 'PENDING' }), 'CONFIRMED') ?? '',
+    /waiting for online payment/
+  );
 });
 
 void test('digital-only and closed orders have no delivery steps', () => {
@@ -54,7 +58,10 @@ void test('only shipped or delivered parcels can be returned', () => {
   assert.equal(transitionError(cod({ status: 'OUT_FOR_DELIVERY' }), 'RETURNED'), null);
   assert.equal(transitionError(order({ status: 'DELIVERED' }), 'RETURNED'), null);
   assert.match(transitionError(order({ status: 'CONFIRMED' }), 'RETURNED') ?? '', /Cancel/);
-  assert.match(transitionError(order({ status: 'DELIVERED' }), 'SHIPPED') ?? '', /only be marked returned/);
+  assert.match(
+    transitionError(order({ status: 'DELIVERED' }), 'SHIPPED') ?? '',
+    /only be marked returned/
+  );
 });
 
 void test('same status is allowed so admins can add tracking or a note', () => {
